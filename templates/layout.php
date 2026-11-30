@@ -24,6 +24,13 @@ $seo = $params['seo'] ?? \App\Seo\PublicPageMetadata::forPage(
 	<meta property="og:type" content="<?= e($seo['type']) ?>">
 	<meta property="og:locale" content="pl_PL">
 	<meta property="og:site_name" content="<?= e(\App\Seo\PublicPageMetadata::SITE_NAME) ?>">
+	<?php if (!empty($seo['shareImage'])): ?>
+		<meta property="og:image" content="<?= e($seo['shareImage']['url']) ?>">
+		<meta property="og:image:type" content="image/jpeg">
+		<meta property="og:image:width" content="<?= (int) $seo['shareImage']['width'] ?>">
+		<meta property="og:image:height" content="<?= (int) $seo['shareImage']['height'] ?>">
+		<meta property="og:image:alt" content="<?= e($seo['shareImage']['alt']) ?>">
+	<?php endif ?>
 	<link rel="stylesheet" type="text/css" href="/style.css?v=<?= filemtime(__DIR__ . '/../public/style.css') ?>">
 	<link rel="stylesheet" type="text/css" href="/style-res.css?v=<?= filemtime(__DIR__ . '/../public/style-res.css') ?>">
 	<?php if (($params['page'] ?? 'homepage') === 'homepage'): ?>

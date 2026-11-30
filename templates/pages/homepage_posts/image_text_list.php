@@ -16,7 +16,7 @@ $link = $block['link'] ?? null;
     <div class="family-training-section__inner<?= empty($image['src']) ? ' family-training-section__inner--text-only' : '' ?>">
         <?php if (!empty($image['src'])): ?>
             <div class="family-training-section__media">
-                <img src="<?= e($image['src']) ?>" alt="<?= e($image['alt'] ?? '') ?>">
+                <img src="<?= e($image['src']) ?>" alt="<?= e($image['alt'] ?? '') ?>" loading="lazy" decoding="async">
             </div>
         <?php endif ?>
 

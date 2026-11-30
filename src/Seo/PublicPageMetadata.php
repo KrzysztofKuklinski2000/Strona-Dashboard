@@ -122,10 +122,18 @@ final class PublicPageMetadata
             $robots = 'noindex, follow';
         }
 
+        $baseUrl = rtrim($baseUrl, '/');
+
         return [
             'title' => $page === 'homepage' ? $title : $title . ' | ' . self::SITE_NAME,
             'description' => $description,
-            'canonical' => $path !== null && $baseUrl !== '' ? rtrim($baseUrl, '/') . $path : null,
+            'canonical' => $path !== null && $baseUrl !== '' ? $baseUrl . $path : null,
+            'shareImage' => $isPublicPage && $baseUrl !== '' ? [
+                'url' => $baseUrl . '/images/branding/club-share.jpg',
+                'width' => 1200,
+                'height' => 630,
+                'alt' => 'Grupa uczestników treningu Karate Kyokushin w sali sportowej',
+            ] : null,
             'robots' => $robots,
             'type' => $page === 'news_details' ? 'article' : 'website',
         ];

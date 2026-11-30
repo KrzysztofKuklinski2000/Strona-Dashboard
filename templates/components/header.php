@@ -85,10 +85,10 @@ $heroSlides = [
 						<figure class="hero-gallery__item" data-hero-carousel-item>
 							<img
 								src="/images/hero/<?= e($slide['file']) ?>?v=<?= $heroImageVersion ?>"
-								width="1536"
-								height="1024"
+								width="960"
+								height="640"
 								alt="<?= e($slide['alt']) ?>"
-								loading="<?= $index < 4 ? 'eager' : 'lazy' ?>"
+								loading="<?= $index === 0 ? 'eager' : 'lazy' ?>"
 								decoding="async"
 								draggable="false"
 								<?= $index === 0 ? 'fetchpriority="high"' : '' ?>

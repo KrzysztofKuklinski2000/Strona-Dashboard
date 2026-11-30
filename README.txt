@@ -105,6 +105,26 @@ Projekt zawiera **publiczną stronę** (aktualności, galeria, grafik, obozy, op
    docker compose up --build -d
    ```
 
+## Optymalizacja strony głównej na MyDevil
+
+Po wdrożeniu pliku `public/images/pages/family-training.webp` uruchom
+`deployment/database/20261130-optimize-homepage-image.sql` na bazie używanej
+przez witrynę. Migracja podmienia wyłącznie znane adresy starego zdjęcia.
+Nowe instalacje z `docker/db/init.sql` mają już lżejszą wersję.
+
+Kompresję GZIP włącz jednorazowo w MyDevil w Strony WWW → Szczegóły przy
+domenie, lub w konsoli serwera:
+
+```sh
+devil www options kyokushin-wejherowo.com.pl gzip on
+```
+
+Sprawdź, czy odpowiedź zawiera nagłówek `Content-Encoding: gzip`:
+
+```sh
+curl --compressed --silent --show-error --dump-header - --output /dev/null https://kyokushin-wejherowo.com.pl/
+```
+
 dashboard dane do logowania (http://localhost/dashboard/homepage)
 login: test
 hasło: test123

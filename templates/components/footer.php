@@ -38,7 +38,7 @@
 			</p>
 		</form>
 
-		<img class="site-newsletter__decor" src="/images/decorations/decor-bamboo.png" alt="" aria-hidden="true">
+		<img class="site-newsletter__decor" src="/images/decorations/decor-bamboo.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
 	</div>
 </section>
 
