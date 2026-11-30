@@ -1,10 +1,5 @@
 /* Homepage compositions follow the existing post templates. */
 .homepage--refined {
-	--home-content-width: 1080px;
-	--home-gutter: clamp(22px, 4.5vw, 64px);
-	--home-title-size: clamp(1.45rem, 1.06rem + 1vw, 1.9375rem);
-	--home-card-title-size: clamp(1rem, .94rem + .24vw, 1.125rem);
-	--home-copy-size: .9375rem;
 	--home-card-padding: clamp(14px, 1.5vw, 20px);
 	--home-card-gap: 16px;
 }
@@ -22,7 +17,7 @@ body.homepage.homepage--refined {
 }
 
 .homepage.homepage--refined main > .home-post-section > :is(.important-section__inner, .why-karate-section__inner, .simple-text-section__inner, .family-training-section__inner) {
-	width: min(calc(100% - var(--home-gutter) * 2), var(--home-content-width));
+	width: var(--public-content-measure);
 	max-width: none;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -34,7 +29,7 @@ body.homepage.homepage--refined {
 }
 .homepage.homepage--refined main > .first-class-section .first-class-section__inner,
 .homepage.homepage--refined :is(.site-newsletter__inner, .site-footer-main__inner, .site-footer-bottom) {
-	width: min(calc(100% - var(--home-gutter) * 2), var(--home-content-width));
+	width: var(--public-content-measure);
 }
 .homepage.homepage--refined main > .first-class-section {
 	padding-block: clamp(52px, 8.5vw, 120px);
@@ -59,7 +54,7 @@ body.homepage.homepage--refined {
 .homepage.homepage--refined main > .first-class-section .first-class-section__content p {
 	max-width: none;
 	margin: 6px 0 0;
-	font-size: var(--home-copy-size);
+	font-size: var(--public-copy-size);
 	font-weight: 400;
 	line-height: 1.6;
 }
@@ -75,27 +70,11 @@ body.homepage.homepage--refined {
 .homepage.homepage--refined main > .home-post-section .home-section-title {
 	max-width: none;
 	margin: 0;
-	font-size: var(--home-title-size);
+	font-size: var(--public-section-title-size);
 	font-weight: 700;
 	letter-spacing: -.025em;
 	line-height: 1.25;
 	text-align: left;
-}
-.homepage.homepage--refined main > .home-post-section .home-section-heading > .home-section-title {
-	position: relative;
-}
-.homepage.homepage--refined main > .home-post-section .home-section-heading > .home-section-title::before {
-	--home-heading-mark: var(--home-label-color, var(--color-accent));
-	content: '';
-	position: absolute;
-	inset-block-start: calc(.625em - 8px);
-	inset-inline-start: -14px;
-	inline-size: 8px;
-	block-size: 8px;
-	border-radius: 50%;
-	background: var(--home-heading-mark);
-	box-shadow: 0 11px 0 -1.5px var(--home-heading-mark);
-	pointer-events: none;
 }
 .homepage.homepage--refined main > .first-class-section .first-class-section__content h2 {
 	font-size: clamp(1.125rem, 1rem + .6vw, 1.5rem);
@@ -115,7 +94,7 @@ body.homepage.homepage--refined {
 	max-width: none;
 	margin: 9px 0 0;
 	color: var(--color-muted);
-	font-size: var(--home-copy-size);
+	font-size: var(--public-copy-size);
 	font-weight: 400;
 	line-height: 1.65;
 	text-align: left;
@@ -162,7 +141,7 @@ body.homepage.homepage--refined {
 .homepage.homepage--refined main > .why-karate-section .why-karate-card__content { max-width: none; }
 .homepage.homepage--refined main > .why-karate-section .why-karate-card h3 {
 	color: #fff;
-	font-size: var(--home-card-title-size);
+	font-size: var(--public-card-title-size);
 	font-weight: 700;
 	line-height: 1.35;
 }
@@ -188,7 +167,7 @@ body.homepage.homepage--refined {
 }
 .homepage.homepage--refined main > .simple-text-section .simple-text-section__content p {
 	margin: 0;
-	font-size: var(--home-copy-size);
+	font-size: var(--public-copy-size);
 	font-weight: 400;
 	line-height: 1.7;
 }
@@ -337,7 +316,7 @@ body.homepage.homepage--refined {
 .homepage.homepage--refined main > [data-feed-module="news"] .module-feed-news-card h3,
 .homepage.homepage--refined main > [data-feed-module="timetable"] .module-feed-timetable-card h3,
 .homepage.homepage--refined main > [data-feed-module="gallery"] .module-feed-gallery-card h3 {
-	font-size: var(--home-card-title-size);
+	font-size: var(--public-card-title-size);
 	font-weight: 700;
 	line-height: 1.35;
 }
@@ -439,7 +418,7 @@ body.homepage.homepage--refined {
 .homepage.homepage--refined main > .family-training-section .family-training-section__lead {
 	max-width: none;
 	margin-top: 10px;
-	font-size: var(--home-copy-size);
+	font-size: var(--public-copy-size);
 	font-weight: 400;
 	line-height: 1.7;
 	text-align: left;
@@ -463,7 +442,8 @@ body.homepage.homepage--refined {
 
 .homepage.homepage--refined main > .module-feed-section[data-feed-module="important_posts"] {
 	--home-section-rgb: 25, 25, 25;
-	--home-label-color: #ef7770;
+	--public-heading-mark: #ef7770;
+	--home-label-color: var(--public-heading-mark);
 	--home-section-space: clamp(20px, 2.5vw, 28px);
 	--home-heading-gap: clamp(12px, 1.5vw, 16px);
 	background: var(--home-section-background);
@@ -495,7 +475,7 @@ body.homepage.homepage--refined {
 	box-shadow: none;
 }
 .homepage.homepage--refined .site-newsletter h2 {
-	font-size: var(--home-title-size);
+	font-size: var(--public-section-title-size);
 	font-weight: 700;
 	letter-spacing: -.025em;
 	line-height: 1.25;
@@ -513,7 +493,7 @@ body.homepage.homepage--refined {
 .homepage.homepage--refined .site-newsletter__intro p:not(.site-newsletter__eyebrow) {
 	max-width: none;
 	margin-top: 9px;
-	font-size: var(--home-copy-size);
+	font-size: var(--public-copy-size);
 	font-weight: 400;
 }
 .homepage.homepage--refined .site-newsletter__field :is(input, button) {
@@ -550,8 +530,6 @@ body.homepage.homepage--refined {
 	.homepage.homepage--refined main > .module-feed-section[data-feed-module][data-feed-count="2"] .important-card { flex-basis: calc((100% - var(--home-card-gap)) / 2); }
 }
 @media (min-width: 760px) {
-	.homepage--refined { --home-gutter: clamp(56px, 5.5vw, 76px); }
-
 	.homepage.homepage--refined main > .module-feed-section .module-feed-section__header--with-link {
 		grid-template-columns: minmax(0, 1fr) auto;
 		align-items: end;

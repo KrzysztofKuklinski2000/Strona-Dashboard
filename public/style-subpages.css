@@ -1,0 +1,226 @@
+/* Public pages share the homepage measure and type scale. */
+.public-site.subpage {
+	--subpage-space: clamp(38px, 4.7vw, 62px);
+	--subpage-panel-padding: clamp(16px, 2.3vw, 26px);
+	--subpage-card-padding: clamp(14px, 1.7vw, 20px);
+}
+
+.public-site.subpage main :is(
+	.news-page__inner, .news-details-page__inner, .timetable-page__inner,
+	.gallery-page__inner, .contact-page__inner, .entries-page__inner,
+	.fees-page__inner, .camp-page__inner, .oyama-page__inner,
+	.dojo-oath-page__inner, .statute-page__inner, .requirements-page__inner,
+	.subscription-privacy
+) {
+	width: var(--public-content-measure);
+	max-width: none;
+	margin-inline: auto;
+	padding-block: var(--subpage-space);
+}
+
+/* Section markers sit in the gutter rather than shifting the text. */
+.public-site.subpage main .timetable-page__inner {
+	overflow: visible;
+}
+
+.public-site.subpage main :is(h2, h3) {
+	font-family: var(--font-sans);
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+
+.public-site.subpage main h2 {
+	font-size: var(--public-section-title-size);
+	letter-spacing: -.025em;
+	line-height: 1.25;
+	text-transform: none;
+}
+
+.public-site.subpage main h3 {
+	font-size: var(--public-card-title-size);
+	letter-spacing: -.015em;
+	line-height: 1.35;
+	text-transform: none;
+}
+
+.public-site.subpage main :is(
+	.news-page__heading, .contact-page__heading, .timetable-intro,
+	.timetable-section-heading, .oyama-section-heading, .dojo-oath-section-heading,
+	.statute-section-heading, .requirements-section-heading, .entries-section-heading,
+	.camp-section-heading, .contact-map-section__heading
+) {
+	max-width: none;
+	border-inline-start: 0;
+	padding-inline-start: 0;
+}
+
+.public-site.subpage main :is(
+	.news-page__heading, .contact-page__heading, .contact-panel__top,
+	.contact-map-section__heading, .contact-info-box, .timetable-intro,
+	.timetable-section-heading, .gallery-intro__content,
+	.entries-intro__content, .entries-section-heading, .camp-intro__content,
+	.camp-section-heading, .dojo-oath-intro__content, .dojo-oath-section-heading,
+	.oyama-hero__content, .oyama-story, .oyama-section-heading,
+	.statute-intro__content, .statute-section-heading, .requirements-intro__content,
+	.requirements-section-heading
+) > p:has(+ :is(h2, h3)),
+.public-site.subpage main :is(.gallery-intro__stats p, .contact-card__body p) {
+	margin: 0 0 5px;
+	font-size: .75rem;
+	font-weight: 600;
+	letter-spacing: .02em;
+	line-height: 1.5;
+	text-transform: none;
+}
+
+.public-site.subpage main .gallery-intro__stats > span {
+	width: 38px;
+	height: 38px;
+}
+
+.public-site.subpage main .contact-card__icon {
+	width: 32px;
+	height: 32px;
+}
+
+.public-site.subpage main :is(
+	.contact-page__heading, .timetable-intro, .gallery-intro__content,
+	.entries-intro__content, .camp-intro__content, .dojo-oath-intro__content,
+	.statute-intro__content, .requirements-intro__content
+) > h2 + :is(p, span),
+.public-site.subpage main :is(
+	.fees-membership p, .news-detail__prose, .news-card__content p,
+	.entries-step-card p, .entries-note-card p, .camp-offer-card p,
+	.dojo-oath-card p, .requirements-summary-card p, .statute-summary-card p
+),
+.public-site.subpage main .subscription-privacy {
+	font-size: var(--public-copy-size);
+	font-weight: 400;
+	line-height: 1.65;
+}
+
+.public-site.subpage main :is(
+	.gallery-intro, .entries-intro, .requirements-intro, .dojo-oath-intro,
+	.statute-intro, .camp-intro, .contact-panel, .contact-info-box,
+	.contact-map-section, .entries-steps, .entries-contact-panel, .entries-fees-panel,
+	.entries-before-first, .camp-place, .camp-offer, .fees-info-card, .fees-bank-card,
+	.requirements-summary, .requirements-section, .statute-summary, .statute-sections,
+	.timetable-places, .timetable-notes, .oyama-hero__content, .oyama-story, .oyama-quote,
+	.oyama-timeline, .oyama-principles
+) {
+	padding: var(--subpage-panel-padding);
+	border-radius: 10px;
+	box-shadow: none;
+	background-image: none;
+}
+
+.public-site.subpage main :is(
+	.gallery-intro, .entries-intro, .camp-intro, .dojo-oath-intro,
+	.statute-intro, .requirements-intro
+) {
+	background-color: #fafaf9;
+}
+
+.public-site.subpage main :is(
+	.gallery-intro, .entries-intro, .entries-fees-panel, .camp-intro, .contact-panel,
+	.fees-info-card, .dojo-oath-intro, .statute-intro, .requirements-intro
+)::after {
+	content: none;
+}
+
+.public-site.subpage main :is(
+	.news-card:not(:where(.news-funding-card)), .news-event-card, .news-results-card,
+	.news-details-page__article, .entries-step-card, .entries-note-card,
+	.camp-detail-card, .camp-offer-card, .contact-card, .fees-card,
+	.dojo-oath-card, .oyama-timeline-card, .statute-summary-card, .statute-card,
+	.timetable-day, .requirements-result-card
+) {
+	box-shadow: none;
+	border-radius: 10px;
+}
+
+.public-site.subpage main :is(
+	.news-card__content, .news-event-card__body, .news-results-card__body,
+	.news-funding-card__content, .entries-step-card, .entries-note-card,
+	.camp-detail-card, .camp-offer-card, .contact-card, .fees-card,
+	.timetable-day__header, .requirements-result-card
+) {
+	padding: var(--subpage-card-padding);
+}
+
+.public-site.subpage main .news-card--featured .news-card__media {
+	min-height: clamp(180px, 24vw, 250px);
+}
+
+.public-site.subpage main .fees-card {
+	min-height: 184px;
+}
+
+.public-site.subpage main .fees-card p::after {
+	content: none;
+}
+
+.public-site.subpage main :is(.fees-card strong, .entries-fee-card strong, .camp-price-panel h3) {
+	font-size: clamp(1.4rem, 1.2rem + .8vw, 1.875rem);
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.public-site.subpage main .fees-card strong {
+	margin-top: 12px;
+}
+
+.public-site.subpage main .fees-card span {
+	margin-top: 10px;
+}
+
+.public-site.subpage main :is(
+	.fees-section__cta, .contact-action, .entries-action, .entries-fees-link
+) {
+	min-height: 44px;
+	min-width: 0;
+	padding-block: 8px;
+	padding-inline: 14px;
+	font-size: .85rem;
+	font-weight: 700;
+	box-shadow: none;
+}
+
+.public-site.subpage main .subscription-privacy > :is(p, ul),
+.public-site.subpage main .subscription-privacy section > :is(p, ul) {
+	max-width: 76ch;
+}
+
+.public-site.subpage > footer :is(.site-newsletter__inner, .site-footer-main__inner, .site-footer-bottom) {
+	width: var(--public-content-measure);
+}
+
+.public-site.subpage .site-newsletter__inner {
+	gap: 24px;
+	padding: clamp(18px, 2.8vw, 32px);
+	box-shadow: none;
+}
+
+.public-site.subpage .site-newsletter h2 {
+	font-size: var(--public-section-title-size);
+	font-weight: 700;
+	letter-spacing: -.025em;
+	line-height: 1.25;
+}
+
+.public-site.subpage .site-newsletter__eyebrow {
+	margin-bottom: 5px;
+	font-size: .75rem;
+	font-weight: 600;
+	letter-spacing: .02em;
+	text-transform: none;
+}
+
+@media (min-width: 768px) and (max-width: 959px) {
+	.public-site.subpage main :is(
+		.contact-page__grid, .entries-main-grid, .entries-intro, .gallery-intro,
+		.camp-intro, .requirements-intro, .timetable-support
+	) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

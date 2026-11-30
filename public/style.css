@@ -62,6 +62,43 @@ html.public-document:has(> body.is-menu-open) {
 	overscroll-behavior: none;
 }
 
+:is(.public-site, .public-error-page) {
+	--public-content-width: 1080px;
+	--public-content-gutter: clamp(22px, 4.5vw, 64px);
+	--public-content-measure: min(calc(100% - var(--public-content-gutter) * 2), var(--public-content-width));
+	--public-section-title-size: clamp(1.45rem, 1.06rem + 1vw, 1.9375rem);
+	--public-card-title-size: clamp(1rem, .94rem + .24vw, 1.125rem);
+	--public-copy-size: .9375rem;
+}
+
+@media (min-width: 760px) {
+	:is(.public-site, .public-error-page) {
+		--public-content-gutter: clamp(56px, 5.5vw, 76px);
+	}
+}
+
+.public-site .home-section-heading > .home-section-title,
+.public-site.subpage main h2[id],
+.public-error-card h1 {
+	position: relative;
+}
+
+.public-site .home-section-heading > .home-section-title::before,
+.public-site.subpage main h2[id]::before,
+.public-error-card h1::before {
+	--heading-mark-color: var(--public-heading-mark, var(--color-accent));
+	content: '';
+	position: absolute;
+	inset-block-start: calc(.625em - 8px);
+	inset-inline-start: -14px;
+	inline-size: 8px;
+	block-size: 8px;
+	border-radius: 50%;
+	background: var(--heading-mark-color);
+	box-shadow: 0 11px 0 -1.5px var(--heading-mark-color);
+	pointer-events: none;
+}
+
 body.public-site {
 	--main-top-radius: 28px;
 	height: auto;
@@ -775,7 +812,6 @@ main {
 	max-width: 560px;
 	margin-bottom: 20px;
 	padding-left: 18px;
-	border-left: 2px solid rgba(191, 31, 26, .34);
 }
 
 .important-section__heading p {
@@ -1953,7 +1989,6 @@ html.has-location-map-open body {
 	max-width: none;
 	margin: 0;
 	padding-left: 18px;
-	border-left: 2px solid rgba(191, 31, 26, .4);
 	text-align: left;
 }
 
@@ -3351,7 +3386,6 @@ footer .copy {
 	max-width: 620px;
 	margin-bottom: 28px;
 	padding-left: 18px;
-	border-left: 2px solid rgba(191, 31, 26, .34);
 }
 
 .news-page__heading p {
@@ -3902,8 +3936,7 @@ footer .copy {
 	align-items: center;
 	margin-top: 18px;
 	padding: 13px 14px;
-	border-left: 3px solid var(--color-accent);
-	border-radius: 0 10px 10px 0;
+	border-radius: 10px;
 	background: var(--color-surface-soft);
 }
 
@@ -4551,8 +4584,7 @@ footer .copy {
 	align-items: center;
 	margin-bottom: 24px;
 	padding: 16px;
-	border-left: 3px solid var(--color-accent);
-	border-radius: 0 12px 12px 0;
+	border-radius: 12px;
 	background: var(--color-surface-soft);
 }
 
@@ -5181,7 +5213,6 @@ footer .copy {
 	max-width: 700px;
 	margin-bottom: 34px;
 	padding-left: 18px;
-	border-left: 2px solid rgba(191, 31, 26, .34);
 }
 
 .contact-page__heading p,
@@ -6027,24 +6058,15 @@ footer .copy {
 	overflow: hidden;
 }
 
-.oyama-timeline-card::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 3px;
-	height: 100%;
-	background: var(--color-accent);
-}
-
 .oyama-timeline-card strong {
 	display: inline-flex;
-	margin-bottom: 14px;
+	margin-bottom: 8px;
+	padding: 3px 8px;
+	border-radius: 4px;
+	background: #f7f1f0;
 	color: var(--color-accent);
 	font-size: .72rem;
-	font-weight: 900;
-	letter-spacing: .14em;
-	text-transform: uppercase;
+	font-weight: 800;
 }
 
 .oyama-timeline-card h3,
@@ -6248,16 +6270,6 @@ footer .copy {
 	border: 1px solid var(--color-line);
 	background: #fff;
 	overflow: hidden;
-}
-
-.dojo-oath-card::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 3px;
-	height: 100%;
-	background: var(--color-accent);
 }
 
 .dojo-oath-card strong {
@@ -6530,16 +6542,6 @@ footer .copy {
 	border: 1px solid var(--color-line);
 	background: #fff;
 	overflow: hidden;
-}
-
-.statute-card::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 3px;
-	height: 100%;
-	background: var(--color-accent);
 }
 
 .statute-card__header {
@@ -7043,17 +7045,6 @@ footer .copy {
 .requirements-section {
 	position: relative;
 	overflow: hidden;
-}
-
-.requirements-section::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 3px;
-	height: 100%;
-	background: var(--color-accent);
-	opacity: .9;
 }
 
 .requirements-section__top {
@@ -7791,6 +7782,10 @@ footer .copy {
 }
 
 /* Public error pages work independently of the normal page layout and scripts. */
+html:has(> body.public-error-page) {
+	scrollbar-gutter: stable;
+}
+
 body.public-error-page {
 	height: auto;
 	min-height: 100vh;
@@ -7803,7 +7798,7 @@ body.public-error-page {
 }
 
 .public-error-page__header {
-	width: min(calc(100% - 40px), var(--container-width));
+	width: var(--public-content-measure);
 	margin-inline: auto;
 	padding-block: 26px;
 }
@@ -7822,7 +7817,7 @@ body.public-error-page {
 
 .public-error-page__main {
 	flex: 1;
-	width: min(calc(100% - 40px), 720px);
+	width: var(--public-content-measure);
 	display: grid;
 	align-items: center;
 	margin-inline: auto;
@@ -7830,45 +7825,43 @@ body.public-error-page {
 }
 
 .public-error-card {
-	padding: clamp(24px, 6vw, 56px);
+	padding: clamp(22px, 3.5vw, 36px);
 	border: 1px solid var(--color-line);
-	border-radius: var(--radius-card);
+	border-radius: 10px;
 	background: var(--color-paper);
-	text-align: center;
+	text-align: left;
 	overflow-wrap: anywhere;
 }
 
 .public-error-card__code {
 	color: var(--color-accent);
-	font-size: clamp(4rem, 16vw, 7rem);
-	font-weight: 800;
-	letter-spacing: -.06em;
-	line-height: 1;
+	font-size: .75rem;
+	font-weight: 600;
+	letter-spacing: .02em;
+	line-height: 1.5;
 }
 
 .public-error-card h1 {
-	margin: 24px 0 0;
-	font-size: var(--font-size-section-title);
-	font-weight: 800;
-	letter-spacing: -.035em;
-	line-height: 1.2;
-	text-wrap: balance;
+	margin: 5px 0 0;
+	font-size: var(--public-section-title-size);
+	font-weight: 700;
+	letter-spacing: -.025em;
+	line-height: 1.25;
 }
 
 .public-error-card__description {
 	max-width: 55ch;
-	margin: 20px auto 0;
+	margin: 9px 0 0;
 	color: var(--color-muted);
-	font-size: .95rem;
-	line-height: 1.75;
+	font-size: var(--public-copy-size);
+	line-height: 1.65;
 }
 
 .public-error-card__actions {
 	display: flex;
 	flex-wrap: wrap;
-	justify-content: center;
 	gap: 12px;
-	margin-top: 30px;
+	margin-top: 20px;
 }
 
 .public-error-card__actions a {
@@ -8184,16 +8177,6 @@ body.public-error-page {
 	box-shadow: 0 18px 42px rgba(23, 29, 41, .2);
 	pointer-events: auto;
 	animation: site-toast-in .28s cubic-bezier(.2, .8, .2, 1) both;
-}
-
-.site-toast::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	bottom: 0;
-	left: 0;
-	width: 4px;
-	background: var(--toast-accent);
 }
 
 .site-toast--success {

@@ -35,6 +35,8 @@ $seo = $params['seo'] ?? \App\Seo\PublicPageMetadata::forPage(
 	<link rel="stylesheet" type="text/css" href="/style-res.css?v=<?= filemtime(__DIR__ . '/../public/style-res.css') ?>">
 	<?php if (($params['page'] ?? 'homepage') === 'homepage'): ?>
 		<link rel="stylesheet" href="/style-homepage.css?v=<?= filemtime(__DIR__ . '/../public/style-homepage.css') ?>">
+	<?php else: ?>
+		<link rel="stylesheet" href="/style-subpages.css?v=<?= filemtime(__DIR__ . '/../public/style-subpages.css') ?>">
 	<?php endif ?>
 	<link rel="icon" type="image/x-icon" href="/images/branding/logo.png">
 	<script src="https://kit.fontawesome.com/062ebc24f8.js" crossorigin="anonymous"></script>
