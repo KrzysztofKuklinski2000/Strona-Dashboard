@@ -1,7 +1,7 @@
 <?php
 $titleId = 'trial-banner-title-' . (int) ($post->id ?? 0);
 $description = (string) ($block['description'] ?? '');
-$defaultDescription = 'Poznaj nasz klub i spróbuj treningu karate. Pierwsze zajęcia są bezpłatne — przyjdź, poćwicz z nami i zdecyduj, czy chcesz dołączyć.';
+$defaultDescription = 'Poznaj nasz klub i spróbuj treningu karate. Pierwsze zajęcia są bezpłatne. Przyjdź, poćwicz z nami i zdecyduj, czy chcesz dołączyć.';
 if ($description === '' || (
     str_contains($description, 'Chcesz spróbować, zanim się zdecydujesz?')
     && str_contains($description, 'Nie przegap okazji')

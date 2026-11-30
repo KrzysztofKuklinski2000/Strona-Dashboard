@@ -380,10 +380,18 @@ let content2 = [
 
 
 
+const siteNavigation = document.querySelector('.site-navigation');
+
+if (siteNavigation) {
+	const updateNavigation = () => siteNavigation.classList.toggle('is-compact', window.scrollY > 24);
+
+	updateNavigation();
+	window.addEventListener('scroll', updateNavigation, { passive: true });
+	window.addEventListener('pageshow', updateNavigation);
+}
+
 const navIcon = document.querySelector('.nav-bar-icon');
 const closeIcon = document.querySelector('#times-icon');
-let mobileMenuCloseTimer = null;
-const mobileMenuTransitionDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220;
 const mobileMenuBackground = new Map();
 const mobileMenuFocusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -415,33 +423,19 @@ const unlockMobileMenuBackground = () => {
 };
 
 const openMobileMenu = () => {
-	window.clearTimeout(mobileMenuCloseTimer);
-	document.body.classList.remove('is-menu-closing');
-
-	if (!document.body.classList.contains('is-menu-open')) {
-		const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-		document.documentElement.style.setProperty('--mobile-menu-scrollbar-width', `${scrollbarWidth}px`);
-	}
-
 	document.body.classList.add('is-menu-open');
 	menu.classList.add('is-open');
 	menu.removeAttribute('inert');
 	menu.setAttribute('aria-hidden', 'false');
 	menu.setAttribute('aria-modal', 'true');
 	navIcon?.setAttribute('aria-expanded', 'true');
-	window.requestAnimationFrame(() => {
-		if (!menu.classList.contains('is-open')) {
-			return;
-		}
-
-		closeIcon?.focus({ preventScroll: true });
-		lockMobileMenuBackground();
-	});
+	closeIcon?.focus({ preventScroll: true });
+	lockMobileMenuBackground();
 };
 
 const closeMobileMenu = (restoreFocus = true) => {
-	document.body.classList.add('is-menu-closing');
 	menu.classList.remove('is-open');
+	document.body.classList.remove('is-menu-open');
 	unlockMobileMenuBackground();
 	if (restoreFocus) {
 		const focusTarget = navIcon?.getClientRects().length ? navIcon : document.querySelector('.site-desktop-nav .site-brand');
@@ -453,12 +447,6 @@ const closeMobileMenu = (restoreFocus = true) => {
 	menu.setAttribute('aria-hidden', 'true');
 	menu.removeAttribute('aria-modal');
 	navIcon?.setAttribute('aria-expanded', 'false');
-
-	window.clearTimeout(mobileMenuCloseTimer);
-	mobileMenuCloseTimer = window.setTimeout(() => {
-		document.body.classList.remove('is-menu-open', 'is-menu-closing');
-		document.documentElement.style.removeProperty('--mobile-menu-scrollbar-width');
-	}, mobileMenuTransitionDuration);
 };
 
 if (menu && navIcon) {

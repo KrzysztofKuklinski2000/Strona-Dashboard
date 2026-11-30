@@ -39,12 +39,12 @@ $hasMoreLink = $module !== null && $module['url'] !== null;
                     </div>
 
                     <?php if ($isImportantFeed): ?>
-                        <p class="club-notices-intro">Zmiany w grafiku, zapisy i sprawy organizacyjne — sprawdź aktualne komunikaty klubu.</p>
+                        <p class="club-notices-intro">Zmiany w grafiku, zapisy i sprawy organizacyjne. Sprawdź aktualne komunikaty klubu.</p>
                     <?php endif ?>
 
                     <?php if ($isNewsFeed): ?>
                         <p class="module-feed-news-intro">
-                            Relacje z zawodów, informacje organizacyjne i codzienne życie naszego klubu — wszystko w jednym miejscu.
+                            Relacje z zawodów, informacje organizacyjne i codzienne życie naszego klubu. Wszystko w jednym miejscu.
                         </p>
                     <?php endif ?>
 

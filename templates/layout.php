@@ -7,7 +7,7 @@ $seo = $params['seo'] ?? \App\Seo\PublicPageMetadata::forPage(
 );
 ?>
 <!DOCTYPE html>
-<html lang='pl'>
+<html lang="pl" class="public-document">
 
 <head>
 	<meta charset="utf-8">
@@ -89,11 +89,15 @@ $seo = $params['seo'] ?? \App\Seo\PublicPageMetadata::forPage(
 	<!-- menu na urządzenia mobilne -->
 	<?php require_once('components/mobile_menu.php') ?>
 
-	<header>
+	<div class="site-navigation">
 		<?php
 		require_once('components/navigation.php');
 		require_once('components/navigation_full_screen.php');
+		?>
+	</div>
 
+	<header>
+		<?php
 		if ($params['page'] === 'homepage') {
 			require_once('components/header.php');
 		} else {

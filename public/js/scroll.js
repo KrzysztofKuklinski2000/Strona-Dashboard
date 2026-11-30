@@ -1,6 +1,27 @@
 (() => {
     const TOLERANCE = 1;
 
+    function initializeSectionBackgrounds() {
+        const sections = [...document.querySelectorAll('.homepage--refined main > .home-post-section')];
+        const isNotice = (section) => section.dataset.feedModule === 'important_posts';
+        const firstNotice = sections.findIndex(isNotice);
+
+        // Choose the first color so the last section before the announcements is white.
+        let tinted = firstNotice > 0 && firstNotice % 2 === 0;
+
+        for (const section of sections) {
+            if (isNotice(section)) {
+                tinted = false;
+                continue;
+            }
+
+            section.classList.toggle('home-post-section--tinted', tinted);
+            tinted = !tinted;
+        }
+    }
+
+    initializeSectionBackgrounds();
+
     function initializeSlider(section) {
         const scrollElement = section.querySelector('.important-info');
         const scrollShell = section.querySelector('.important-info-shell');
