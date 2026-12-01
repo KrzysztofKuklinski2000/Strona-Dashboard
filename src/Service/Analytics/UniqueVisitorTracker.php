@@ -5,30 +5,16 @@ declare(strict_types=1);
 namespace App\Service\Analytics;
 
 use App\Core\Request;
+use DateTimeImmutable;
 
 class UniqueVisitorTracker
 {
-    private const AUTOMATED_USER_AGENT_PATTERN = '~\b(?:'
-        . 'googlebot|googleother|google-inspectiontool|google-site-verification|google-safety'
-        . '|adsbot-google|mediapartners-google|feedfetcher-google|apis-google|storebot-google'
-        . '|bingbot|bingpreview|adidxbot|duckduckbot|baiduspider|yandexbot|yandeximages|applebot|petalbot'
-        . '|ahrefsbot|semrushbot|dotbot|mj12bot|blexbot|amazonbot|bytespider|ccbot'
-        . '|gptbot|chatgpt-user|oai-searchbot|claudebot|claude-searchbot|claude-user'
-        . '|facebookexternalhit|meta-externalagent|meta-externalfetcher|twitterbot|linkedinbot|discordbot|telegrambot|whatsapp'
-        . '|headlesschrome|chrome-lighthouse|pagespeed|selenium|playwright|puppeteer'
-        . '|curl|wget|python-requests|python-urllib|go-http-client|guzzlehttp|libwww-perl|apache-httpclient'
-        . ')\b~i';
-
-    public function getTrackablePath(
-        Request $request,
-        int $responseStatus = 200,
-        bool $isAdministrator = false,
-        ?string $visitorId = null,
-    ): ?string {
-        if (!$request->isGet()
-            || $responseStatus !== 200
-            || $isAdministrator
-            || $this->isAutomatedRequest($request)) {
+    /**
+     * Przy zwykłym wejściu (GET) bierze adres z żądania i zwraca ścieżkę do licznika.
+     * Zwraca null, gdy nie ma poprawnej ścieżki albo żądanie nie jest zwykłym wejściem.
+     */
+    public function getTrackablePath(Request $request): ?string {
+        if (!$request->isGet()) {
             return null;
         }
 
@@ -38,36 +24,18 @@ class UniqueVisitorTracker
             return null;
         }
 
-        return $this->getNormalizedPath($requestUri, $visitorId);
+        return $this->normalizePath($requestUri);
     }
 
-    public function getTrackablePathAfterConsent(
-        Request $request,
-        string $path,
-        bool $isAdministrator = false,
-        ?string $visitorId = null,
-    ): ?string {
-        if (!$request->isPost()
-            || $isAdministrator
-            || $this->isAutomatedRequest($request, allowFetch: true)) {
-            return null;
-        }
-
-        return $this->getNormalizedPath($path, $visitorId);
-    }
-
-    private function getNormalizedPath(string $requestUri, ?string $visitorId): ?string
+    /**
+     * Usuwa parametry adresu i końcowy ukośnik, np. /galeria/?utm_source=fb zamienia na /galeria.
+     * Zostawia / dla strony głównej. Zwraca null dla pełnego adresu, braku ścieżki lub zbyt długiej ścieżki.
+     */
+    public function normalizePath(string $requestUri): ?string
     {
-        if ($visitorId === null || preg_match('/\A[a-f0-9]{64}\z/', $visitorId) !== 1) {
-            return null;
-        }
-
         $path = parse_url($requestUri, PHP_URL_PATH);
 
-        if (!is_string($path)
-            || !str_starts_with($requestUri, '/')
-            || str_starts_with($requestUri, '//')
-            || strlen($path) > 255) {
+        if (!is_string($path) || !str_starts_with($requestUri, '/') || str_starts_with($requestUri, '//') || strlen($path) > 255) {
             return null;
         }
 
@@ -78,32 +46,25 @@ class UniqueVisitorTracker
         return $path;
     }
 
-    private function isAutomatedRequest(Request $request, bool $allowFetch = false): bool
-    {
-        $userAgent = $request->getServerParam('HTTP_USER_AGENT', '');
+    /**
+     * Przygotowuje pięć liczników do sprawdzenia dla jednej wizyty. Sama nic nie nalicza.
+     * Pusta ścieżka oznacza całą witrynę. Tylko licznik podstrony dostaje np. /galeria.
+     * Data 1970-01-01 oznacza licznik bez okresu, a nie datę wizyty.
+     */
+    private function buildCounterKeys(string $path, DateTimeImmutable $visitDate): array {
+        $dayStart = $visitDate->format('Y-m-d');
+        $weekStart = $visitDate->modify('monday this week')->format('Y-m-d');
+        $monthStart = $visitDate->format('Y-m-01');
 
-        if (!is_string($userAgent)
-            || trim($userAgent) === ''
-            || preg_match(self::AUTOMATED_USER_AGENT_PATTERN, $userAgent) === 1) {
-            return true;
-        }
+        $wholeSite = '';
+        $noPeriodStart = '1970-01-01';
 
-        $destination = $request->getServerParam('HTTP_SEC_FETCH_DEST', '');
-        $allowedDestinations = $allowFetch ? ['document', 'empty'] : ['document'];
-
-        if (is_string($destination) && $destination !== ''
-            && !in_array(strtolower($destination), $allowedDestinations, true)) {
-            return true;
-        }
-
-        foreach (['HTTP_PURPOSE', 'HTTP_SEC_PURPOSE', 'HTTP_X_PURPOSE'] as $header) {
-            $purpose = $request->getServerParam($header, '');
-
-            if (is_string($purpose) && preg_match('~\b(?:prefetch|prerender)\b~i', $purpose) === 1) {
-                return true;
-            }
-        }
-
-        return false;
+        return [
+            ['scope' => 'total', 'period_start' => $noPeriodStart, 'path' => $wholeSite],
+            ['scope' => 'day',   'period_start' => $dayStart,      'path' => $wholeSite],
+            ['scope' => 'week',  'period_start' => $weekStart,     'path' => $wholeSite],
+            ['scope' => 'month', 'period_start' => $monthStart,    'path' => $wholeSite],
+            ['scope' => 'page',  'period_start' => $noPeriodStart, 'path' => $path],
+        ];
     }
 }
