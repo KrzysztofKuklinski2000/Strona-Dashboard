@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Repository\Analytics;
+
+use App\Exception\RepositoryException;
+use App\Repository\AbstractRepository;
+use Throwable;
+
+class UniqueVisitorRepository extends AbstractRepository
+{
+
+    /**
+     * @throws Throwable
+     * @throws RepositoryException
+     */
+    public function recordVisit(string $visitorHash, string $createdAt, array $counterKeys): void {
+        $this->beginTransaction();
+
+        try {
+            foreach ($counterKeys as $counterKey) {
+                if($this->insertEntry($visitorHash, $createdAt, $counterKey)) {
+                    $this->incrementCounter($counterKey);
+                }
+            }
+            $this->commit();
+        }catch (Throwable $e){
+            $this->rollBack();
+            throw $e;
+        }
+    }
+
+    /**
+     * @throws RepositoryException
+     */
+    private function insertEntry(string $visitorHash, string $createdAt, array $counterKey): bool
+    {
+        $statement = $this->runQuery('INSERT INTO visitor_counter_entries 
+                                (visitor_hash, scope, period_start, path, created_at)  
+                            VALUES (:visitor_hash, :scope, :period_start, :path, :created_at)
+                            ON DUPLICATE KEY UPDATE visitor_hash = visitor_hash', [
+            'visitor_hash' => $visitorHash,
+            'scope' => $counterKey['scope'],
+            'period_start' => $counterKey['period_start'],
+            'path' => $counterKey['path'],
+            'created_at' => $createdAt
+        ]);
+        return $statement->rowCount() === 1;
+    }
+
+    /**
+     * @throws RepositoryException
+     */
+    private function incrementCounter(array $counterKey): void
+    {
+        $this->runQuery('INSERT INTO visitor_counters
+                                (scope, period_start, path, unique_visitors)
+                                VALUES (:scope, :period_start, :path, 1)
+                                ON DUPLICATE KEY UPDATE unique_visitors = unique_visitors + 1', [
+            'scope' => $counterKey['scope'],
+            'period_start' => $counterKey['period_start'],
+            'path' => $counterKey['path'],
+        ]);
+    }
+}

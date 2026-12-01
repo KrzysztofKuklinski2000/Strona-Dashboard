@@ -5,10 +5,20 @@ declare(strict_types=1);
 namespace App\Service\Analytics;
 
 use App\Core\Request;
+use App\Exception\RepositoryException;
+use App\Repository\Analytics\UniqueVisitorRepository;
 use DateTimeImmutable;
+use DateTimeZone;
+use Exception;
+use Throwable;
 
-class UniqueVisitorTracker
+readonly class UniqueVisitorTracker
 {
+
+    public function __construct(private UniqueVisitorRepository $repository)
+    {
+    }
+
     /**
      * Przy zwykłym wejściu (GET) bierze adres z żądania i zwraca ścieżkę do licznika.
      * Zwraca null, gdy nie ma poprawnej ścieżki albo żądanie nie jest zwykłym wejściem.
@@ -44,6 +54,24 @@ class UniqueVisitorTracker
         }
 
         return $path;
+    }
+
+    /**
+     * @throws Exception
+     * @throws Throwable
+     */
+    public function recordVisit(string $path, string $visitorId): void {
+        try {
+            $visitDate = new DateTimeImmutable('today', new DateTimeZone('Europe/Warsaw'));
+
+            $this->repository->recordVisit(
+                hash('sha256', $visitorId),
+                $visitDate->format('Y-m-d'),
+                $this->buildCounterKeys($path, $visitDate),
+            );
+        }catch (Throwable $e) {
+            error_log($e->getMessage());
+        }
     }
 
     /**

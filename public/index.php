@@ -19,6 +19,7 @@ use App\Exception\NotFoundException;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\CsrfMiddleware;
 use App\Redirects\LegacyRedirector;
+use App\Repository\Analytics\UniqueVisitorRepository;
 use App\Security\TokenGenerator;
 use App\Seo\SearchIndexing;
 use App\Service\Analytics\CookieConsentManager;
@@ -149,7 +150,12 @@ try {
         && (http_response_code() ?: 200) === 200
         &&  !($sessionManager->get('user') instanceof UserDto)
     ) {
-        $path = (new UniqueVisitorTracker())->getTrackablePath(request: $request);
+        $tracker = new UniqueVisitorTracker(new UniqueVisitorRepository($pdo));
+        $path = $tracker->getTrackablePath(request: $request);
+
+        if($path !== null) {
+            $tracker->recordVisit($path, $visitorId);
+        }
     }
 
 } catch (InvalidCsrfTokenException) {
