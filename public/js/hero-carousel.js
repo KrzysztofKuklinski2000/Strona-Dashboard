@@ -34,8 +34,11 @@
 		track.append(...afterCopies);
 		carousel.classList.add('is-enhanced');
 
+		const supportsAutoplay = typeof track.animate === 'function';
+		const autoplayDuration = items.length * 12000;
 		let updateFrame;
-		let animationFrame;
+		let autoplay;
+		let indicatorTimer;
 		let resumeTimer;
 		let settleTimer;
 		let step = 0;
@@ -43,18 +46,20 @@
 		let viewportWidth = 0;
 		let hasOverflow = false;
 		let isInView = !('IntersectionObserver' in window);
+		let pointerOverViewport = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+			&& viewport.matches(':hover');
 		let pointerDown = false;
 		let pointerStartScroll = 0;
 		let userPaused = false;
 		let resumeAfter = 0;
-		let lastTimestamp = 0;
-		let autoPosition = 0;
 
 		const getCycleOffset = () => {
 			if (cycleWidth <= 0) {
 				return 0;
 			}
-			const offset = ((viewport.scrollLeft - cycleWidth) % cycleWidth + cycleWidth) % cycleWidth;
+			const progress = autoplay?.effect.getComputedTiming().progress ?? 0;
+			const position = viewport.scrollLeft + progress * cycleWidth;
+			const offset = ((position - cycleWidth) % cycleWidth + cycleWidth) % cycleWidth;
 			// Ignore subpixel rounding at the join between identical copies.
 			return offset < .5 || cycleWidth - offset < .5 ? 0 : offset;
 		};
@@ -79,7 +84,7 @@
 			}
 
 			if (autoplayButton) {
-				autoplayButton.hidden = !hasOverflow || prefersReducedMotion.matches;
+				autoplayButton.hidden = !hasOverflow || !supportsAutoplay || prefersReducedMotion.matches;
 				const label = userPaused ? 'Wznów automatyczne przesuwanie zdjęć' : 'Wstrzymaj automatyczne przesuwanie zdjęć';
 				autoplayButton.setAttribute('aria-label', label);
 				autoplayButton.title = label;
@@ -96,40 +101,27 @@
 		};
 
 		const stopAutoplay = () => {
-			window.cancelAnimationFrame(animationFrame);
-			animationFrame = undefined;
-			lastTimestamp = 0;
-		};
-
-		const canAutoplay = () => hasOverflow && isInView && !userPaused
-			&& !pointerDown && !document.hidden && !prefersReducedMotion.matches
-			&& !carousel.querySelector(':focus-visible') && !document.body.classList.contains('is-menu-open');
-
-		const animate = (timestamp) => {
-			if (!canAutoplay()) {
-				stopAutoplay();
+			window.clearTimeout(resumeTimer);
+			if (!autoplay) {
 				return;
 			}
 
-			if (lastTimestamp) {
-				const elapsed = Math.min(timestamp - lastTimestamp, 64) / 1000;
-				// Keep a fractional position even on browsers that round scrollLeft.
-				// Move by one photo every twelve seconds at a constant speed.
-				autoPosition += elapsed * step / 12;
-				if (autoPosition >= cycleWidth * 2) {
-					autoPosition -= cycleWidth;
-				}
-				viewport.scrollLeft = autoPosition;
-				scheduleUpdate();
-			}
-
-			lastTimestamp = timestamp;
-			animationFrame = window.requestAnimationFrame(animate);
+			// Transfer the visible position back to native scroll before handling input.
+			const offset = getCycleOffset();
+			autoplay.cancel();
+			autoplay = undefined;
+			window.clearInterval(indicatorTimer);
+			viewport.scrollLeft = cycleWidth + offset;
+			scheduleUpdate();
 		};
+
+		const canAutoplay = () => supportsAutoplay && hasOverflow && isInView && !userPaused
+			&& !pointerOverViewport && !pointerDown && !document.hidden && !prefersReducedMotion.matches
+			&& !carousel.querySelector(':focus-visible') && !document.body.classList.contains('is-menu-open');
 
 		const startAutoplay = () => {
 			window.clearTimeout(resumeTimer);
-			if (!canAutoplay() || animationFrame) {
+			if (autoplay || !canAutoplay()) {
 				return;
 			}
 
@@ -139,9 +131,15 @@
 				return;
 			}
 
-			normalizeScroll();
-			autoPosition = viewport.scrollLeft;
-			animationFrame = window.requestAnimationFrame(animate);
+			const offset = getCycleOffset();
+			viewport.scrollLeft = cycleWidth;
+			// Translate by one copy so the browser can animate fractional pixels.
+			autoplay = track.animate([
+				{ transform: 'translateX(0px)' },
+				{ transform: `translateX(-${cycleWidth}px)` },
+			], { duration: autoplayDuration, iterations: Infinity });
+			autoplay.currentTime = offset / cycleWidth * autoplayDuration;
+			indicatorTimer = window.setInterval(scheduleUpdate, 150);
 		};
 
 		const pauseForInteraction = () => {
@@ -151,20 +149,25 @@
 		};
 
 		const measure = () => {
-			const progress = cycleWidth > 0 ? getCycleOffset() / cycleWidth : 0;
 			const styles = window.getComputedStyle(track);
 			const gap = Number.parseFloat(styles.columnGap || styles.gap) || 0;
 			// Computed width retains fractional pixels; transformed bounds do not.
 			const itemWidth = Number.parseFloat(window.getComputedStyle(items[0]).width) || items[0].offsetWidth;
-			step = itemWidth + gap;
+			const nextStep = itemWidth + gap;
+			const nextViewportWidth = viewport.clientWidth;
+			if (nextStep === step && nextViewportWidth === viewportWidth) {
+				return;
+			}
+
+			const progress = cycleWidth > 0 ? getCycleOffset() / cycleWidth : 0;
+			stopAutoplay();
+			step = nextStep;
 			cycleWidth = step * items.length;
-			viewportWidth = viewport.clientWidth;
+			viewportWidth = nextViewportWidth;
 			hasOverflow = cycleWidth - gap > viewportWidth + 2;
 			[...beforeCopies, ...afterCopies].forEach((item) => { item.hidden = !hasOverflow; });
 			viewport.scrollLeft = hasOverflow ? cycleWidth * (1 + progress) : 0;
-			autoPosition = viewport.scrollLeft;
 			scheduleUpdate();
-			stopAutoplay();
 			startAutoplay();
 		};
 
@@ -192,20 +195,32 @@
 			scheduleUpdate();
 			window.clearTimeout(settleTimer);
 			settleTimer = window.setTimeout(() => {
-				if (!animationFrame && !pointerDown) {
+				if (!autoplay && !pointerDown) {
 					normalizeScroll();
 				}
 			}, 180);
 		}, { passive: true });
+		viewport.addEventListener('pointerenter', (event) => {
+			if (event.pointerType === 'mouse') {
+				pointerOverViewport = true;
+				stopAutoplay();
+			}
+		});
+		viewport.addEventListener('pointerleave', (event) => {
+			if (event.pointerType === 'mouse') {
+				pointerOverViewport = false;
+				startAutoplay();
+			}
+		});
 		viewport.addEventListener('pointerdown', () => {
 			pointerDown = true;
-			pointerStartScroll = viewport.scrollLeft;
 			stopAutoplay();
+			pointerStartScroll = viewport.scrollLeft;
 		}, { passive: true });
-		const releasePointer = () => {
+		const releasePointer = (event) => {
 			if (pointerDown) {
 				pointerDown = false;
-				if (Math.abs(viewport.scrollLeft - pointerStartScroll) > 3) {
+				if (event.type === 'pointercancel' || Math.abs(viewport.scrollLeft - pointerStartScroll) > 3) {
 					pauseForInteraction();
 				} else {
 					startAutoplay();
@@ -257,8 +272,11 @@
 		}
 
 		const syncMotion = () => {
-			stopAutoplay();
-			startAutoplay();
+			if (canAutoplay()) {
+				startAutoplay();
+			} else {
+				stopAutoplay();
+			}
 			scheduleUpdate();
 		};
 		prefersReducedMotion.addEventListener('change', syncMotion);
