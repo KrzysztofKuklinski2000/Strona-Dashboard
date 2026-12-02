@@ -32,6 +32,14 @@ class UniqueVisitorRepository extends AbstractRepository
     /**
      * @throws RepositoryException
      */
+    public function deleteVisitorEntries(string $visitorIdHash): void
+    {
+        $this->runQuery("DELETE FROM visitor_counter_entries WHERE visitor_hash = :visitor_hash", [':visitor_hash' =>$visitorIdHash]);
+    }
+
+    /**
+     * @throws RepositoryException
+     */
     private function insertEntry(string $visitorHash, string $createdAt, array $counterKey): bool
     {
         $statement = $this->runQuery('INSERT INTO visitor_counter_entries 
@@ -61,4 +69,6 @@ class UniqueVisitorRepository extends AbstractRepository
             'path' => $counterKey['path'],
         ]);
     }
+
+
 }

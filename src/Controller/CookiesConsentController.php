@@ -65,7 +65,12 @@ class CookiesConsentController extends AbstractController
                 $visitorId = $this->visitorCookieManager->getOrCreate($this->request, true);
                 $settingsSaved = $visitorId !== null;
             } else {
-                $settingsSaved = $this->visitorCookieManager->delete();
+                $existingVisitorId = $this->visitorCookieManager->getExisting($this->request);
+
+                $entriesDeleted = $existingVisitorId === null
+                    || $this->uniqueVisitorTracker->deleteVisitorEntries($existingVisitorId);
+
+                $settingsSaved = $entriesDeleted && $this->visitorCookieManager->delete();
             }
         }
 

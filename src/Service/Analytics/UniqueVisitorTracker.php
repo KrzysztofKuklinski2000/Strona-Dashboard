@@ -74,6 +74,17 @@ readonly class UniqueVisitorTracker
         }
     }
 
+    public function deleteVisitorEntries(string $visitorId): bool {
+        try {
+            $visitorIdHash = hash('sha256', $visitorId);
+            $this->repository->deleteVisitorEntries($visitorIdHash);
+            return true;
+        } catch (RepositoryException $e) {
+            error_log($e->getMessage());
+            return false;
+        }
+    }
+
     /**
      * Przygotowuje pięć liczników do sprawdzenia dla jednej wizyty. Sama nic nie nalicza.
      * Pusta ścieżka oznacza całą witrynę. Tylko licznik podstrony dostaje np. /galeria.
