@@ -16,6 +16,7 @@ use App\Core\SessionManager;
 use App\Core\Validator;
 use App\DTO\Auth\UserDto;
 use App\Exception\NotFoundException;
+use App\Factories\ServiceFactories\Analytics\UniqueVisitorTrackerFactory;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\CsrfMiddleware;
 use App\Redirects\LegacyRedirector;
@@ -150,7 +151,7 @@ try {
         && (http_response_code() ?: 200) === 200
         &&  !($sessionManager->get('user') instanceof UserDto)
     ) {
-        $tracker = new UniqueVisitorTracker(new UniqueVisitorRepository($pdo));
+        $tracker = (new UniqueVisitorTrackerFactory($pdo))->createService();
         $path = $tracker->getTrackablePath(request: $request);
 
         if($path !== null) {

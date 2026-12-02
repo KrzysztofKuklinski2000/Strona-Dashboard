@@ -4,7 +4,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Core\ContextController;
+use App\DTO\Auth\UserDto;
+use App\Repository\Analytics\UniqueVisitorRepository;
 use App\Service\Analytics\CookieConsentManager;
+use App\Service\Analytics\UniqueVisitorTracker;
 use App\Service\Analytics\VisitorCookieManager;
 use EasyCSRF\Exceptions\InvalidCsrfTokenException;
 use JsonException;
@@ -12,15 +15,17 @@ use JsonException;
 class CookiesConsentController extends AbstractController
 {
     public function __construct(
-        private CookieConsentManager $cookieConsentManager,
-        private VisitorCookieManager $visitorCookieManager,
-        ContextController $contextController,
+        private readonly CookieConsentManager $cookieConsentManager,
+        private readonly VisitorCookieManager $visitorCookieManager,
+        private readonly UniqueVisitorTracker $uniqueVisitorTracker,
+        ContextController                     $contextController,
     ) {
         parent::__construct($contextController);
     }
 
     /**
      * @throws JsonException
+     * @throws \Throwable
      */
     public function saveAction(): void {
         header('Content-Type: application/json; charset=UTF-8');
@@ -52,11 +57,16 @@ class CookiesConsentController extends AbstractController
             return;
         }
 
+        $visitorId = null;
         $settingsSaved = $this->cookieConsentManager->saveDecision($decision);
+
         if ($settingsSaved) {
-            $settingsSaved = $decision === 'accepted'
-                ? $this->visitorCookieManager->getOrCreate($this->request, true) !== null
-                : $this->visitorCookieManager->delete();
+            if ($decision === 'accepted') {
+                $visitorId = $this->visitorCookieManager->getOrCreate($this->request, true);
+                $settingsSaved = $visitorId !== null;
+            } else {
+                $settingsSaved = $this->visitorCookieManager->delete();
+            }
         }
 
         if (!$settingsSaved) {
@@ -68,6 +78,18 @@ class CookiesConsentController extends AbstractController
             ], JSON_THROW_ON_ERROR);
 
             return;
+        }
+
+        if ($visitorId !== null && !($this->sessionManager->get('user') instanceof UserDto)) {
+            $pagePath = $this->request->getFormParam('page_path');
+
+            $path = is_string($pagePath)
+                ? $this->uniqueVisitorTracker->normalizePath($pagePath)
+                : null;
+
+            if ($path !== null) {
+                $this->uniqueVisitorTracker->recordVisit($path, $visitorId);
+            }
         }
 
         http_response_code(200);
