@@ -4,6 +4,7 @@ namespace App\Repository\Analytics;
 
 use App\Exception\RepositoryException;
 use App\Repository\AbstractRepository;
+use PDO;
 use Throwable;
 
 class UniqueVisitorRepository extends AbstractRepository
@@ -54,7 +55,21 @@ class UniqueVisitorRepository extends AbstractRepository
                 ':path' => $path]
         );
 
-        return (int) $statement->fetchColumn();
+        return (int)$statement->fetchColumn();
+    }
+
+    /**
+     * @throws RepositoryException
+     */
+    public function getCountByPath(): array
+    {
+        $statement = $this->runQuery("SELECT path, unique_visitors
+                                            FROM visitor_counters
+                                            WHERE scope = 'page'
+                                            ORDER BY unique_visitors DESC, path ASC"
+        );
+
+        return $statement->fetchAll(PDO::FETCH_KEY_PAIR);
     }
 
     /**

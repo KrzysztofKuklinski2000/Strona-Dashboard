@@ -38,12 +38,14 @@ readonly class OverviewService
             $visiteToday = $this->uniqueVisitorRepository->getCount('day', $today->format('Y-m-d'), '');
             $visiteThisWeek = $this->uniqueVisitorRepository->getCount('week', $week, '');
             $visiteThisMonth = $this->uniqueVisitorRepository->getCount('month', $month, '');
+            $visitorsByPath = $this->uniqueVisitorRepository->getCountByPath();
         } catch (RepositoryException $e) {
             throw new ServiceException('Nie udało się pobrać statystyk', 500, $e);
         }
 
         return [
             'contentSummary' => $this->groupContentSummary($contentSummary),
+            'visitorsByPath' => $visitorsByPath,
             'uniqueVisitors' => [
                 'total' => ['count' => $total],
                 'today' => ['count' => $visiteToday],
