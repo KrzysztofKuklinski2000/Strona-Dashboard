@@ -75,6 +75,24 @@ class UniqueVisitorRepository extends AbstractRepository
     /**
      * @throws RepositoryException
      */
+    public function getCountByDay(string $from, string $to): array
+    {
+        $statement = $this->runQuery("SELECT period_start, unique_visitors
+                                            FROM visitor_counters
+                                            WHERE scope = 'day'
+                                            AND period_start BETWEEN :from AND :to
+                                            ORDER BY period_start ASC", [
+                ':from' => $from,
+                ':to' => $to
+            ]
+        );
+
+        return $statement->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+
+    /**
+     * @throws RepositoryException
+     */
     private function insertEntry(string $visitorHash, string $createdAt, array $counterKey): bool
     {
         $statement = $this->runQuery('INSERT INTO visitor_counter_entries 

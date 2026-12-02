@@ -30,6 +30,7 @@ readonly class OverviewService
         $today = new DateTimeImmutable('today', new DateTimeZone('Europe/Warsaw'));
         $week = $today->modify('monday this week')->format('Y-m-d');
         $month = $today->format('Y-m-01');
+        $firstDay = $today->modify('-29 days');
 
 
         try {
@@ -39,13 +40,22 @@ readonly class OverviewService
             $visiteThisWeek = $this->uniqueVisitorRepository->getCount('week', $week, '');
             $visiteThisMonth = $this->uniqueVisitorRepository->getCount('month', $month, '');
             $visitorsByPath = $this->uniqueVisitorRepository->getCountByPath();
+            $dailyCounts = $this->uniqueVisitorRepository->getCountByDay($firstDay->format('Y-m-d'), $today->format('Y-m-d'));
         } catch (RepositoryException $e) {
             throw new ServiceException('Nie udało się pobrać statystyk', 500, $e);
+        }
+
+        $visitorsByDay = [];
+
+        for ($day = $firstDay; $day <= $today; $day = $day->modify('+1 day')) {
+            $date = $day->format('Y-m-d');
+            $visitorsByDay[$date] = (int) ($dailyCounts[$date] ?? 0);
         }
 
         return [
             'contentSummary' => $this->groupContentSummary($contentSummary),
             'visitorsByPath' => $visitorsByPath,
+            'visitorsByDay' => $visitorsByDay,
             'uniqueVisitors' => [
                 'total' => ['count' => $total],
                 'today' => ['count' => $visiteToday],
