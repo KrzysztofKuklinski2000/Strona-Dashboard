@@ -33,6 +33,8 @@ readonly class OverviewService
         $firstDay = $today->modify('-29 days');
 
 
+
+
         try {
             $contentSummary = $this->overviewRepository->getContentSummary();
             $total = $this->uniqueVisitorRepository->getCount('total', '1970-01-01', '');
@@ -41,6 +43,18 @@ readonly class OverviewService
             $visiteThisMonth = $this->uniqueVisitorRepository->getCount('month', $month, '');
             $visitorsByPath = $this->uniqueVisitorRepository->getCountByPath();
             $dailyCounts = $this->uniqueVisitorRepository->getCountByDay($firstDay->format('Y-m-d'), $today->format('Y-m-d'));
+
+            $yesterdayCount = (int) ($dailyCounts[$today->modify('-1 day')->format('Y-m-d')] ?? 0);
+
+            $lastWeekCount = $this->uniqueVisitorRepository->getCount(
+                'week', $today->modify('monday last week')->format('Y-m-d'), ''
+            );
+
+            $lastMonthCount = $this->uniqueVisitorRepository->getCount(
+                'month', $today->modify('first day of last month')->format('Y-m-d'), ''
+            );
+
+
         } catch (RepositoryException $e) {
             throw new ServiceException('Nie udało się pobrać statystyk', 500, $e);
         }
@@ -58,9 +72,24 @@ readonly class OverviewService
             'visitorsByDay' => $visitorsByDay,
             'uniqueVisitors' => [
                 'total' => ['count' => $total],
-                'today' => ['count' => $visiteToday],
-                'week' => ['count' => $visiteThisWeek],
-                'month' => ['count' => $visiteThisMonth],
+                'today' => [
+                    'count' => $visiteToday,
+                    'percentageChange' => $yesterdayCount > 0
+                        ? $this->calculateSharePercentage($visiteToday - $yesterdayCount, $yesterdayCount)
+                        : null,
+                ],
+                'week' => [
+                    'count' => $visiteThisWeek,
+                    'percentageChange' => $lastWeekCount > 0
+                        ? $this->calculateSharePercentage($visiteThisWeek - $lastWeekCount, $lastWeekCount)
+                        : null,
+                ],
+                'month' => [
+                    'count' => $visiteThisMonth,
+                    'percentageChange' => $lastMonthCount > 0
+                        ? $this->calculateSharePercentage($visiteThisMonth - $lastMonthCount, $lastMonthCount)
+                        : null,
+                ],
             ],
         ];
     }
