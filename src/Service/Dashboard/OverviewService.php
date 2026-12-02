@@ -6,27 +6,50 @@ namespace App\Service\Dashboard;
 
 use App\Exception\RepositoryException;
 use App\Exception\ServiceException;
+use App\Repository\Analytics\UniqueVisitorRepository;
 use App\Repository\Dashboard\OverviewRepository;
+use DateTimeImmutable;
+use DateTimeZone;
+use Exception;
 
 readonly class OverviewService
 {
-    public function __construct(private OverviewRepository $overviewRepository)
+    public function __construct(
+        private OverviewRepository $overviewRepository,
+        private UniqueVisitorRepository $uniqueVisitorRepository,
+    )
     {
     }
 
     /**
      * @throws ServiceException
+     * @throws Exception
      */
     public function getOverviewData(): array
     {
+        $today = new DateTimeImmutable('today', new DateTimeZone('Europe/Warsaw'));
+        $week = $today->modify('monday this week')->format('Y-m-d');
+        $month = $today->format('Y-m-01');
+
+
         try {
             $contentSummary = $this->overviewRepository->getContentSummary();
+            $total = $this->uniqueVisitorRepository->getCount('total', '1970-01-01', '');
+            $visiteToday = $this->uniqueVisitorRepository->getCount('day', $today->format('Y-m-d'), '');
+            $visiteThisWeek = $this->uniqueVisitorRepository->getCount('week', $week, '');
+            $visiteThisMonth = $this->uniqueVisitorRepository->getCount('month', $month, '');
         } catch (RepositoryException $e) {
             throw new ServiceException('Nie udało się pobrać statystyk', 500, $e);
         }
 
         return [
             'contentSummary' => $this->groupContentSummary($contentSummary),
+            'uniqueVisitors' => [
+                'total' => ['count' => $total],
+                'today' => ['count' => $visiteToday],
+                'week' => ['count' => $visiteThisWeek],
+                'month' => ['count' => $visiteThisMonth],
+            ],
         ];
     }
 

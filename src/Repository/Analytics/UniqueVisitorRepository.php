@@ -13,17 +13,18 @@ class UniqueVisitorRepository extends AbstractRepository
      * @throws Throwable
      * @throws RepositoryException
      */
-    public function recordVisit(string $visitorHash, string $createdAt, array $counterKeys): void {
+    public function recordVisit(string $visitorHash, string $createdAt, array $counterKeys): void
+    {
         $this->beginTransaction();
 
         try {
             foreach ($counterKeys as $counterKey) {
-                if($this->insertEntry($visitorHash, $createdAt, $counterKey)) {
+                if ($this->insertEntry($visitorHash, $createdAt, $counterKey)) {
                     $this->incrementCounter($counterKey);
                 }
             }
             $this->commit();
-        }catch (Throwable $e){
+        } catch (Throwable $e) {
             $this->rollBack();
             throw $e;
         }
@@ -34,7 +35,26 @@ class UniqueVisitorRepository extends AbstractRepository
      */
     public function deleteVisitorEntries(string $visitorIdHash): void
     {
-        $this->runQuery("DELETE FROM visitor_counter_entries WHERE visitor_hash = :visitor_hash", [':visitor_hash' =>$visitorIdHash]);
+        $this->runQuery("DELETE FROM visitor_counter_entries WHERE visitor_hash = :visitor_hash", [':visitor_hash' => $visitorIdHash]);
+    }
+
+    /**
+     * @throws RepositoryException
+     */
+    public function getCount(string $scope, string $periodStart, string $path): int
+    {
+        $statement = $this->runQuery("SELECT unique_visitors 
+                                FROM visitor_counters
+                                WHERE scope = :scope 
+                                  AND period_start = :period_start 
+                                  AND path = :path ",
+            [
+                ':scope' => $scope,
+                ':period_start' => $periodStart,
+                ':path' => $path]
+        );
+
+        return (int) $statement->fetchColumn();
     }
 
     /**
