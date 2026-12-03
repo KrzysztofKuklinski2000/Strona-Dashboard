@@ -93,6 +93,15 @@ class UniqueVisitorRepository extends AbstractRepository
     /**
      * @throws RepositoryException
      */
+    public function deleteExpiredEntries(string $cutoffDate): int {
+        $statement = $this->runQuery("DELETE FROM visitor_counter_entries WHERE created_at <= :cutoff_date", [':cutoff_date' => $cutoffDate]);
+
+        return $statement->rowCount();
+    }
+
+    /**
+     * @throws RepositoryException
+     */
     private function insertEntry(string $visitorHash, string $createdAt, array $counterKey): bool
     {
         $statement = $this->runQuery('INSERT INTO visitor_counter_entries 
