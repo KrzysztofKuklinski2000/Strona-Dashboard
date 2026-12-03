@@ -45,8 +45,10 @@ class CookiesConsentController extends AbstractController
         }
 
         $decision = $this->request->getFormParam('analytics_consent');
+        $mapsDecision = $this->request->getFormParam(CookieConsentManager::MAPS_COOKIE);
 
-        if(!in_array($decision, ['accepted', 'rejected'], true)) {
+        if (!in_array($decision, ['accepted', 'rejected'], true)
+            || ($mapsDecision !== null && !in_array($mapsDecision, ['accepted', 'rejected'], true))) {
             http_response_code(400);
 
             echo json_encode([
@@ -72,6 +74,13 @@ class CookiesConsentController extends AbstractController
 
                 $settingsSaved = $entriesDeleted && $this->visitorCookieManager->delete();
             }
+        }
+
+        if ($settingsSaved && $mapsDecision !== null) {
+            $settingsSaved = $this->cookieConsentManager->saveDecision(
+                $mapsDecision,
+                CookieConsentManager::MAPS_COOKIE,
+            );
         }
 
         if (!$settingsSaved) {

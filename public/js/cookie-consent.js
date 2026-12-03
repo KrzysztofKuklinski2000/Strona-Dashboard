@@ -5,12 +5,19 @@
     const form = panel?.querySelector('[data-cookie-consent-form]');
     const error = panel?.querySelector('[data-cookie-consent-error]');
     const closeButton = panel?.querySelector('[data-cookie-consent-close]');
+    const summary = form?.querySelector('[data-cookie-consent-summary]');
+    const details = form?.querySelector('[data-cookie-consent-details]');
+    const customizeButton = form?.querySelector('[data-cookie-consent-customize]');
+    const backButton = form?.querySelector('[data-cookie-consent-back]');
+    const analytics = form?.querySelector('[data-consent-analytics]');
+    const maps = form?.querySelector('[data-consent-maps]');
 
-    if (typeof panel?.showModal !== 'function' || !form || !error || !closeButton) {
+    if (typeof panel?.showModal !== 'function' || !form || !error || !closeButton
+        || !summary || !details || !customizeButton || !backButton || !analytics || !maps) {
         return;
     }
 
-    const buttons = form.querySelectorAll('button[type="submit"]');
+    const buttons = form.querySelectorAll('button');
     const settings = document.querySelectorAll('[data-cookie-settings]');
     let pending = false;
     let returnFocus = null;
@@ -21,11 +28,29 @@
         });
     };
 
-    const openPanel = () => {
+    const showDetails = (visible) => {
         error.hidden = true;
+        summary.hidden = visible;
+        details.hidden = !visible;
+    };
+
+    const openPanel = () => {
+        form.reset();
+        showDetails(false);
         panel.showModal();
         setExpanded();
     };
+
+    customizeButton.addEventListener('click', () => {
+        showDetails(true);
+        analytics.focus();
+    });
+
+    backButton.addEventListener('click', () => {
+        form.reset();
+        showDetails(false);
+        customizeButton.focus();
+    });
 
     closeButton.addEventListener('click', () => panel.close());
 
@@ -53,16 +78,23 @@
             return;
         }
 
-        const decision = event.submitter?.value;
+        const action = event.submitter?.value;
 
-        if (!['accepted', 'rejected'].includes(decision)) {
-            error.textContent = 'Wybierz jedną z opcji ustawień cookies.';
-            error.hidden = false;
+        if (!['accept_all', 'reject_optional', 'save_selection'].includes(action)) {
             return;
         }
 
+        const getDecision = (checkbox) =>
+            action === 'accept_all' || (action === 'save_selection' && checkbox.checked)
+                ? 'accepted'
+                : 'rejected';
+
+        const decision = getDecision(analytics);
+        const mapsDecision = getDecision(maps);
+
         const body = new FormData(form);
         body.set('analytics_consent', decision);
+        body.set('maps_consent', mapsDecision);
 
         if (decision === 'accepted') {
             body.set('page_path', window.location.pathname);
@@ -98,7 +130,16 @@
                 return;
             }
 
+            const mapsAccepted = mapsDecision === 'accepted';
+            const mapsChanged = maps.defaultChecked !== mapsAccepted;
+
+            analytics.defaultChecked = decision === 'accepted';
+            maps.defaultChecked = mapsAccepted;
             panel.close();
+
+            if (mapsChanged && document.querySelector('[data-maps-consent-content]')) {
+                window.location.reload();
+            }
         } catch (failure) {
             error.textContent = failure.name === 'AbortError'
                 ? 'Zapisywanie trwało zbyt długo. Sprawdź połączenie i spróbuj ponownie.'

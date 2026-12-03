@@ -140,6 +140,9 @@ use App\Privacy\SubscriptionPrivacy;
                 od zapisania decyzji.
             </li>
             <li>
+                <strong>maps_consent:</strong> zapamiętuje Twój wybór dotyczący Map Google przez 365 dni.
+            </li>
+            <li>
                 <strong>visitor_id:</strong> identyfikator przeglądarki do statystyk odwiedzin.
                 Zapisujemy go tylko za Twoją zgodą. Jest ważny przez 365 dni od utworzenia,
                 chyba że wcześniej cofniesz zgodę lub usuniesz cookie.
@@ -183,6 +186,8 @@ use App\Privacy\SubscriptionPrivacy;
         <h2 id="privacy-google-maps">Mapy Google</h2>
         <p>
             Na stronach Kontakt i Grafik zajęć udostępniamy Mapy Google, żeby ułatwić dojazd.
+            Mapy wczytują się tylko po wyrażeniu zgody na Mapy Google w ustawieniach cookies.
+            Ten sam wybór obowiązuje na obu stronach i możesz go zmienić w stopce.
             Gdy mapa się wyświetla, przeglądarka łączy się z Google. Google może otrzymać
             na przykład adres IP i korzystać z plików cookies. Więcej informacji znajdziesz
             w <a href="https://policies.google.com/technologies/partner-sites?hl=pl">informacji Google o prywatności</a>.

@@ -31,6 +31,10 @@ readonly class PublicPageRenderer
             'analytics_consent' => $cookieConsentManager->getDecision(
                 $this->context->request
             ),
+            'maps_consent' => $cookieConsentManager->getDecision(
+                $this->context->request,
+                CookieConsentManager::MAPS_COOKIE,
+            ),
         ];
 
         $finalParams = array_merge($globalParams, $pageSpecificParams);

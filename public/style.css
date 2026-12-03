@@ -1404,7 +1404,8 @@ main {
 	font-size: .7rem;
 }
 
-.timetable-map-button {
+.timetable-map-button,
+.map-consent-button {
 	display: inline-flex;
 	align-items: center;
 	justify-self: start;
@@ -1419,16 +1420,25 @@ main {
 	transition: background .2s ease, border-color .2s ease;
 }
 
-.timetable-map-button i {
+.map-consent-button {
+	background: var(--color-paper);
+	font-family: inherit;
+	cursor: pointer;
+}
+
+.timetable-map-button i,
+.map-consent-button i {
 	color: inherit;
 }
 
-.timetable-map-button:hover {
+.timetable-map-button:hover,
+.map-consent-button:hover {
 	border-color: var(--color-secondary);
 	background: var(--color-secondary-soft);
 }
 
 .timetable-map-button:focus-visible,
+.map-consent-button:focus-visible,
 .location-map-dialog__close:focus-visible {
 	outline: 2px solid var(--color-secondary);
 	outline-offset: 3px;
@@ -5496,6 +5506,27 @@ footer .copy {
 	overflow: hidden;
 }
 
+.contact-map-notice {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 24px;
+	padding: 16px 20px;
+	background: var(--color-ivory);
+}
+
+.contact-map-notice p {
+	margin: 0;
+	color: var(--color-muted);
+	font-size: .9rem;
+}
+
+.contact-map-notice .map-consent-button {
+	margin: 0;
+	font-size: .8rem;
+}
+
 .contact-map iframe {
 	width: 100%;
 	min-height: 320px;
@@ -9511,10 +9542,42 @@ html:has(.cookie-consent[open]) body {
 	margin: 22px 0 0;
 }
 
+.cookie-consent__choices {
+	margin: 0 0 16px;
+	padding: 6px 0;
+	border: 0;
+	border-block: 1px solid var(--color-line);
+}
+
+.cookie-consent__choices label {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 38px;
+	color: var(--color-ink);
+	font-size: .9rem;
+	cursor: pointer;
+}
+
+.cookie-consent__choices input {
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	accent-color: var(--color-accent);
+}
+
 .cookie-consent__actions {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 10px;
+}
+
+.cookie-consent__actions--summary {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cookie-consent__actions[hidden] {
+	display: none;
 }
 
 .cookie-consent__actions button {
@@ -9537,6 +9600,7 @@ html:has(.cookie-consent[open]) body {
 }
 
 .cookie-consent__actions button:focus-visible,
+.cookie-consent__choices input:focus-visible,
 .cookie-consent__close:focus-visible,
 .site-footer-bottom [data-cookie-settings]:focus-visible {
 	outline: 3px solid var(--color-accent);

@@ -74,7 +74,7 @@ foreach ($publishedItems as $item) {
 uksort($days, static fn(string $first, string $second): int => ($dayOrder[$first] ?? 99) <=> ($dayOrder[$second] ?? 99));
 ?>
 
-<section class="timetable-page" aria-labelledby="timetable-title">
+<section class="timetable-page" aria-labelledby="timetable-title" data-maps-consent-content>
     <div class="timetable-page__inner">
         <?php if ($days): ?>
             <header class="timetable-intro">

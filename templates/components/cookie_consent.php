@@ -18,9 +18,9 @@
     <div class="cookie-consent__content">
         <p id="cookie-consent-description">
             Niezbędne cookies zapewniają działanie strony.
-            Za Twoją zgodą używamy dodatkowych cookies, żeby liczyć odwiedziny.
-            Możesz odmówić i nadal korzystać ze strony.
-            Decyzję możesz zmienić w każdej chwili w ustawieniach w stopce.
+            Możesz osobno włączyć statystyki odwiedzin i Mapy Google.
+            Wczytanie mapy łączy przeglądarkę z Google.
+            Swój wybór możesz zmienić w ustawieniach w stopce.
             <a href="<?= e(\App\Privacy\SubscriptionPrivacy::PATH . '#privacy-cookies') ?>">Więcej o cookies i prywatności</a>.
         </p>
     </div>
@@ -37,14 +37,44 @@
             value="<?= e($params['csrf_token'] ?? '') ?>"
         >
 
-        <div class="cookie-consent__actions">
-            <button type="submit" name="analytics_consent" value="accepted">
-                Akceptuję
+        <div class="cookie-consent__actions cookie-consent__actions--summary" data-cookie-consent-summary>
+            <button type="submit" name="consent_action" value="accept_all">
+                Akceptuj
             </button>
 
-            <button type="submit" name="analytics_consent" value="rejected">
-                Odrzucam
+            <button type="button" data-cookie-consent-customize>
+                Dostosuj
             </button>
+
+            <button type="submit" name="consent_action" value="reject_optional">
+                Odrzuć
+            </button>
+        </div>
+
+        <div data-cookie-consent-details hidden>
+            <fieldset class="cookie-consent__choices">
+                <legend class="visually-hidden">Opcjonalne ustawienia cookies</legend>
+                <label>
+                    <input type="checkbox" data-consent-analytics
+                        <?= ($params['analytics_consent'] ?? null) === 'accepted' ? 'checked' : '' ?>>
+                    Statystyki odwiedzin
+                </label>
+                <label>
+                    <input type="checkbox" data-consent-maps
+                        <?= ($params['maps_consent'] ?? null) === 'accepted' ? 'checked' : '' ?>>
+                    Mapy Google
+                </label>
+            </fieldset>
+
+            <div class="cookie-consent__actions">
+                <button type="button" data-cookie-consent-back>
+                    Wróć
+                </button>
+
+                <button type="submit" name="consent_action" value="save_selection">
+                    Zapisz
+                </button>
+            </div>
         </div>
 
         <p data-cookie-consent-error role="alert" hidden></p>
