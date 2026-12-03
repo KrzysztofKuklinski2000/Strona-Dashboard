@@ -130,78 +130,62 @@ use App\Privacy\SubscriptionPrivacy;
 
     <section id="privacy-cookies" aria-labelledby="privacy-cookies-title">
         <h2 id="privacy-cookies-title">Jakich własnych plików cookies używamy?</h2>
-        <p>
-            Cookies to niewielkie informacje zapisywane przez przeglądarkę.
-            Rozróżniamy pliki potrzebne do działania strony i dobrowolne cookies statystyczne.
-        </p>
         <ul>
             <li>
-                <strong>Cookie sesji:</strong> służy m.in. do zabezpieczenia formularzy,
-                obsługi komunikatów i logowania do panelu. Jest plikiem sesyjnym,
-                bez ustawionego przez aplikację trwałego terminu ważności.
-                Nie jest identyfikatorem naszego licznika statystyk.
+                <strong>Cookie sesji:</strong> pomaga zabezpieczać formularze na stronie.
+                Jest plikiem sesyjnym, bez stałej daty wygaśnięcia.
             </li>
             <li>
-                <strong>analytics_consent:</strong> zapamiętuje akceptację albo odmowę
-                cookies statystycznych przez 365 dni od ostatniego zapisu decyzji.
-                Nie służy do liczenia odwiedzin. Dzięki niemu nie pytamy o wybór
-                przy każdym otwarciu strony.
+                <strong>analytics_consent:</strong> zapamiętuje zgodę lub odmowę przez 365 dni
+                od zapisania decyzji.
             </li>
             <li>
-                <strong>visitor_id:</strong> zawiera losowy identyfikator przeglądarki
-                używany wyłącznie do statystyk. Powstaje dopiero po akceptacji,
-                ma ważność do 365 dni od utworzenia i jest usuwany przy odmowie
-                lub wycofaniu zgody. Nie zawiera imienia, nazwiska ani adresu e-mail.
+                <strong>visitor_id:</strong> identyfikator przeglądarki do statystyk odwiedzin.
+                Zapisujemy go tylko za Twoją zgodą. Jest ważny przez 365 dni od utworzenia,
+                chyba że wcześniej cofniesz zgodę lub usuniesz cookie.
             </li>
         </ul>
     </section>
 
     <section aria-labelledby="privacy-analytics">
-        <h2 id="privacy-analytics">Jak działają statystyki odwiedzin?</h2>
+        <h2 id="privacy-analytics">Do czego używamy cookies statystycznych?</h2>
         <p>
-            Po wybraniu „Akceptuję” mierzymy odwiedziny, zaczynając od aktualnie otwartej
-            strony. Celem jest poznanie liczby odwiedzających i popularności podstron.
-            Podstawą przetwarzania danych do tego pomiaru jest Twoja dobrowolna zgoda
-            (art. 6 ust. 1 lit. a RODO). Odmowa nie blokuje korzystania ze strony.
+            Za Twoją zgodą mierzymy ruch na stronie i sprawdzamy, które podstrony są najczęściej
+            odwiedzane. Odmowa nie ogranicza dostępu do strony. Podstawą przetwarzania jest
+            Twoja zgoda (art. 6 ust. 1 lit. a RODO).
         </p>
+        <?php // Przed publikacją włącz na hostingu codzienne uruchamianie komendy sprzątającej. ?>
         <p>
-            W bazie licznika zapisujemy adres podstrony, dzień wizyty oraz skrót
-            kryptograficzny (hash) identyfikatora przeglądarki. Nie zapisujemy w tej tabeli
-            surowej wartości cookie, adresu IP ani danych z formularza powiadomień.
-            Logi techniczne serwera są odrębne od tego licznika.
-        </p>
-        <p>
-            Hash pozwala nadal łączyć wizyty tej samej przeglądarki, więc nie traktujemy
-            tych rekordów jako w pełni anonimowych. Nie łączymy ich z listą subskrybentów.
-            Usunięcie cookie albo użycie innej przeglądarki może spowodować policzenie
-            kolejnego odwiedzającego — nie jest to pomiar liczby konkretnych osób.
-        </p>
-        <!-- Przed publikacją należy wdrożyć egzekwowanie wybranego okresu retencji. -->
-        <p>
-            Rekordy statystyk zawierające hash identyfikatora przechowujemy maksymalnie
-            przez 365 dni od dnia wizyty. Ważność cookies w przeglądarce i okres
-            przechowywania rekordów w bazie to dwa odrębne terminy.
-            Samo wygaśnięcie lub usunięcie cookie nie usuwa historycznych rekordów z bazy.
+            Wpisy zawierające skrót identyfikatora przeglądarki usuwamy po 365 dniach od ich
+            utworzenia. Zbiorcze wyniki nie zawierają identyfikatorów i pozostają bez zmian.
         </p>
     </section>
 
     <section aria-labelledby="privacy-cookie-choice">
         <h2 id="privacy-cookie-choice">Jak zmienić decyzję o cookies?</h2>
         <p>
-            Przy pierwszym wejściu możesz wybrać „Akceptuję” albo „Odrzucam”.
-            Brak wyboru nie oznacza zgody. W każdej chwili możesz otworzyć
-            „Ustawienia cookies” w stopce i zmienić decyzję.
+            Decyzję możesz zmienić w każdej chwili, wybierając „Ustawienia cookies” w stopce.
+            Gdy wybierzesz „Odrzucam”, przestaniemy zapisywać kolejne wizyty i usuniemy cookie
+            statystyczne oraz dane, które możemy z nim powiązać. Wyniki zbiorcze pozostaną.
         </p>
         <p>
-            Wybranie „Odrzucam” zatrzymuje nowe zapisy naszego licznika i usuwa
-            cookie visitor_id. Zapamiętujemy odmowę, aby nie pokazywać ponownie pytania
-            przy każdym wejściu. Wycofanie zgody nie usuwa automatycznie wcześniejszych
-            rekordów statystyk; w sprawie danych i realizacji swoich praw możesz
-            skontaktować się z administratorem wskazanym wyżej.
+            Możesz też usuwać lub blokować cookies w przeglądarce. Samo usunięcie cookie
+            nie usuwa wcześniej zapisanych danych. Zablokowanie niezbędnych cookies może
+            utrudnić działanie formularzy.
         </p>
         <p>
-            Cookies możesz również usuwać lub blokować w ustawieniach przeglądarki.
-            Zablokowanie plików niezbędnych może utrudnić działanie formularzy lub logowania.
+            Cofnięcie zgody nie wpływa na zgodność z prawem przetwarzania, którego dokonaliśmy
+            na jej podstawie przed cofnięciem.
+        </p>
+    </section>
+
+    <section aria-labelledby="privacy-google-maps">
+        <h2 id="privacy-google-maps">Mapy Google</h2>
+        <p>
+            Na stronach Kontakt i Grafik zajęć udostępniamy Mapy Google, żeby ułatwić dojazd.
+            Gdy mapa się wyświetla, przeglądarka łączy się z Google. Google może otrzymać
+            na przykład adres IP i korzystać z plików cookies. Więcej informacji znajdziesz
+            w <a href="https://policies.google.com/technologies/partner-sites?hl=pl">informacji Google o prywatności</a>.
         </p>
     </section>
 </article>
