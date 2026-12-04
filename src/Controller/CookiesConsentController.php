@@ -4,8 +4,6 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Core\ContextController;
-use App\DTO\Auth\UserDto;
-use App\Repository\Analytics\UniqueVisitorRepository;
 use App\Service\Analytics\CookieConsentManager;
 use App\Service\Analytics\UniqueVisitorTracker;
 use App\Service\Analytics\VisitorCookieManager;
@@ -59,13 +57,11 @@ class CookiesConsentController extends AbstractController
             return;
         }
 
-        $visitorId = null;
         $settingsSaved = $this->cookieConsentManager->saveDecision($decision);
 
         if ($settingsSaved) {
             if ($decision === 'accepted') {
-                $visitorId = $this->visitorCookieManager->getOrCreate($this->request, true);
-                $settingsSaved = $visitorId !== null;
+                $settingsSaved = $this->visitorCookieManager->getOrCreate($this->request, true) !== null;
             } else {
                 $existingVisitorId = $this->visitorCookieManager->getExisting($this->request);
 
@@ -92,18 +88,6 @@ class CookiesConsentController extends AbstractController
             ], JSON_THROW_ON_ERROR);
 
             return;
-        }
-
-        if ($visitorId !== null && !($this->sessionManager->get('user') instanceof UserDto)) {
-            $pagePath = $this->request->getFormParam('page_path');
-
-            $path = is_string($pagePath)
-                ? $this->uniqueVisitorTracker->normalizePath($pagePath)
-                : null;
-
-            if ($path !== null) {
-                $this->uniqueVisitorTracker->recordVisit($path, $visitorId);
-            }
         }
 
         http_response_code(200);

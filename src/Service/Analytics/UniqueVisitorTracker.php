@@ -38,7 +38,7 @@ readonly class UniqueVisitorTracker
     }
 
     /**
-     * Usuwa parametry adresu i końcowy ukośnik, np. /galeria/?utm_source=fb zamienia na /galeria.
+     * Pomija parametry adresu oraz dekoduje ścieżkę i usuwa końcowe ukośniki tak jak Router.
      * Zostawia / dla strony głównej. Zwraca null dla pełnego adresu, braku ścieżki lub zbyt długiej ścieżki.
      */
     public function normalizePath(string $requestUri): ?string
@@ -49,11 +49,7 @@ readonly class UniqueVisitorTracker
             return null;
         }
 
-        if ($path !== '/' && str_ends_with($path, '/')) {
-            $path = substr($path, 0, -1);
-        }
-
-        return $path;
+        return rtrim(rawurldecode($path), '/') ?: '/';
     }
 
     /**

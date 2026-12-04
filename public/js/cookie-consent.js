@@ -96,10 +96,6 @@
         body.set('analytics_consent', decision);
         body.set('maps_consent', mapsDecision);
 
-        if (decision === 'accepted') {
-            body.set('page_path', window.location.pathname);
-        }
-
         const controller = new AbortController();
         const timeout = window.setTimeout(() => controller.abort(), 15000);
 
@@ -132,6 +128,7 @@
 
             const mapsAccepted = mapsDecision === 'accepted';
             const mapsChanged = maps.defaultChecked !== mapsAccepted;
+            const analyticsEnabled = decision === 'accepted' && !analytics.defaultChecked;
 
             analytics.defaultChecked = decision === 'accepted';
             maps.defaultChecked = mapsAccepted;
@@ -139,6 +136,12 @@
 
             if (mapsChanged && document.querySelector('[data-maps-consent-content]')) {
                 window.location.reload();
+            } else if (analyticsEnabled) {
+                void fetch(window.location.href, {
+                    mode: 'same-origin',
+                    cache: 'no-store',
+                    redirect: 'error',
+                }).catch(() => {});
             }
         } catch (failure) {
             error.textContent = failure.name === 'AbortError'
