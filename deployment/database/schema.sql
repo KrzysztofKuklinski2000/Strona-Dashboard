@@ -132,15 +132,6 @@ CREATE TABLE `news` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_polish_ci;
 
-CREATE TABLE `page_views` (
-    `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-    `path` varchar(255) NOT NULL,
-    `viewed_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    KEY `idx_page_views_viewed_at` (`viewed_at`),
-    KEY `idx_page_views_path` (`path`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_polish_ci;
-
 CREATE TABLE `subscribers` (
     `id` int NOT NULL AUTO_INCREMENT,
     `email` varchar(255) NOT NULL,

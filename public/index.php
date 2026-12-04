@@ -5,6 +5,7 @@ use App\Controller\AuthController;
 use App\Controller\Dashboard\AbstractDashboardController;
 use App\Controller\PublicNewsController;
 use App\Controller\PublicSubscribersController;
+use App\Controller\SiteController;
 use App\Core\Config;
 use App\Core\ContextController;
 use App\Core\Database;
@@ -15,17 +16,20 @@ use App\Core\SessionManager;
 use App\Core\Validator;
 use App\DTO\Auth\UserDto;
 use App\Exception\NotFoundException;
+use App\Factories\ServiceFactories\Analytics\UniqueVisitorTrackerFactory;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\CsrfMiddleware;
 use App\Redirects\LegacyRedirector;
+use App\Repository\Analytics\UniqueVisitorRepository;
+use App\Security\TokenGenerator;
 use App\Seo\SearchIndexing;
+use App\Service\Analytics\CookieConsentManager;
+use App\Service\Analytics\UniqueVisitorTracker;
+use App\Service\Analytics\VisitorCookieManager;
 use App\View\View;
 use EasyCSRF\EasyCSRF;
 use EasyCSRF\Exceptions\InvalidCsrfTokenException;
 use EasyCSRF\NativeSessionProvider;
-use App\Controller\SiteController;
-use App\Repository\Analytics\PageViewRepository;
-use App\Service\Analytics\PageViewTracker;
 use Symfony\Component\Dotenv\Dotenv;
 use Symfony\Component\Dotenv\Exception\ExceptionInterface as DotenvException;
 
@@ -63,7 +67,7 @@ if ($isDev) {
 
 
 $errorHandler = new ErrorHandler($isDev, "{$config->getTemplatesPath()}/errors");
-$request = new Request($_GET, $_POST, $_SERVER, $_FILES);
+$request = new Request($_GET, $_POST, $_SERVER, $_FILES, $_COOKIE);
 
 if (!(new SearchIndexing($config))->isAllowed($request)) {
     header('X-Robots-Tag: noindex, nofollow');
@@ -130,17 +134,29 @@ try {
         throw new Exception("Metoda $action nie istnieje w kontrolerze $controllerClass");
     }
 
-    $controller->$action();
+    $visitorId = null;
 
     if ($controller instanceof SiteController || $controller instanceof PublicNewsController) {
-        $pageViewRepository = new PageViewRepository($pdo);
-        $pageViewTracker = new PageViewTracker($pageViewRepository);
+        $cookiesConsentManager = new CookieConsentManager(!$isDev);
+        $hasAnalyticsConsent = $cookiesConsentManager->getDecision($request) === 'accepted';
 
-        $pageViewTracker->track(
-            $request,
-            responseStatus: http_response_code() ?: 200,
-            isAdministrator: $sessionManager->get('user') instanceof UserDto,
-        );
+        $visitorCookieManager = new VisitorCookieManager(new TokenGenerator(), !$isDev);
+        $visitorId = $visitorCookieManager->getOrCreate($request, $hasAnalyticsConsent);
+    }
+
+    $controller->$action();
+
+    if(
+        $visitorId !== null
+        && (http_response_code() ?: 200) === 200
+        &&  !($sessionManager->get('user') instanceof UserDto)
+    ) {
+        $tracker = (new UniqueVisitorTrackerFactory($pdo))->createService();
+        $path = $tracker->getTrackablePath(request: $request);
+
+        if($path !== null) {
+            $tracker->recordVisit($path, $visitorId);
+        }
     }
 
 } catch (InvalidCsrfTokenException) {

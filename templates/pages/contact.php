@@ -116,23 +116,33 @@ $contactCards = [
             </aside>
         </div>
 
-        <section class="contact-map-section" aria-labelledby="contact-map-title">
+        <section class="contact-map-section" aria-labelledby="contact-map-title" data-maps-consent-content>
             <div class="contact-map-section__heading">
                 <p>Dojazd</p>
                 <h2 id="contact-map-title">Jak dojechać?</h2>
             </div>
 
-            <div class="contact-map">
-                <iframe
-                    title="Mapa dojazdu do Klubu Karate Kyokushin i Sportów Walki"
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2310.6992536077355!2d18.23527337586969!3d54.60929057948394!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x46fdba28b18c18dd%3A0x5cbaf193380fe60d!2sNanicka%2022%2C%2084-200%20Wejherowo!5e0!3m2!1spl!2spl!4v1713019237782!5m2!1spl!2spl"
-                    width="100%"
-                    height="420"
-                    style="border:0;"
-                    allowfullscreen=""
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade"></iframe>
-            </div>
+            <?php if (($params['maps_consent'] ?? null) === 'accepted'): ?>
+                <div class="contact-map">
+                    <iframe
+                        title="Mapa dojazdu do Klubu Karate Kyokushin i Sportów Walki"
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2310.6992536077355!2d18.23527337586969!3d54.60929057948394!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x46fdba28b18c18dd%3A0x5cbaf193380fe60d!2sNanicka%2022%2C%2084-200%20Wejherowo!5e0!3m2!1spl!2spl!4v1713019237782!5m2!1spl!2spl"
+                        width="100%"
+                        height="420"
+                        style="border:0;"
+                        allowfullscreen=""
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            <?php else: ?>
+                <div class="contact-map-notice">
+                    <p>Aby zobaczyć mapę dojazdu, włącz Mapy Google w ustawieniach cookies.</p>
+                    <button class="map-consent-button" type="button" data-cookie-settings
+                            aria-controls="cookie-consent" aria-haspopup="dialog">
+                        Ustawienia cookies
+                    </button>
+                </div>
+            <?php endif ?>
         </section>
     </div>
 </section>

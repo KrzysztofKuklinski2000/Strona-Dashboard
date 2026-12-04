@@ -1,146 +1,97 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Service\Dashboard;
 
 use App\Exception\RepositoryException;
 use App\Exception\ServiceException;
-use App\Repository\Analytics\PageViewRepository;
+use App\Repository\Analytics\UniqueVisitorRepository;
 use App\Repository\Dashboard\OverviewRepository;
 use DateTimeImmutable;
+use DateTimeZone;
+use Exception;
 
 readonly class OverviewService
 {
     public function __construct(
-        private PageViewRepository $pageViewRepository,
         private OverviewRepository $overviewRepository,
+        private UniqueVisitorRepository $uniqueVisitorRepository,
     )
     {
     }
 
-
     /**
      * @throws ServiceException
+     * @throws Exception
      */
     public function getOverviewData(): array
     {
-        $today = new DateTimeImmutable('today');
-        $tomorrow = $today->modify('+1 day');
-        $last7DaysStart = $today->modify('-6 days');
-        $last30DaysStart = $today->modify('-29 days');
+        $today = new DateTimeImmutable('today', new DateTimeZone('Europe/Warsaw'));
+        $week = $today->modify('monday this week')->format('Y-m-d');
+        $month = $today->format('Y-m-01');
+        $firstDay = $today->modify('-29 days');
 
-        $yesterday = $today->modify('-1 day');
-        $previous7DaysStart = $last7DaysStart->modify('-7 days');
-        $previous30DaysStart = $last30DaysStart->modify('-30 days');
+
 
 
         try {
-            $allViews = $this->pageViewRepository->countAll();
-            $todayViews = $this->pageViewRepository->countBetween($today, $tomorrow);
-            $last7DaysViews = $this->pageViewRepository->countBetween($last7DaysStart, $tomorrow);
-            $last30DaysViews = $this->pageViewRepository->countBetween($last30DaysStart, $tomorrow);
-
-            $yesterdayViews = $this->pageViewRepository->countBetween($yesterday, $today);
-            $previous7DaysViews = $this->pageViewRepository->countBetween($previous7DaysStart, $last7DaysStart);
-            $previous30DaysViews = $this->pageViewRepository->countBetween($previous30DaysStart, $last30DaysStart);
-
             $contentSummary = $this->overviewRepository->getContentSummary();
+            $total = $this->uniqueVisitorRepository->getCount('total', '1970-01-01', '');
+            $visiteToday = $this->uniqueVisitorRepository->getCount('day', $today->format('Y-m-d'), '');
+            $visiteThisWeek = $this->uniqueVisitorRepository->getCount('week', $week, '');
+            $visiteThisMonth = $this->uniqueVisitorRepository->getCount('month', $month, '');
+            $visitorsByPath = $this->uniqueVisitorRepository->getCountByPath();
+            $dailyCounts = $this->uniqueVisitorRepository->getCountByDay($firstDay->format('Y-m-d'), $today->format('Y-m-d'));
+
+            $yesterdayCount = (int) ($dailyCounts[$today->modify('-1 day')->format('Y-m-d')] ?? 0);
+
+            $lastWeekCount = $this->uniqueVisitorRepository->getCount(
+                'week', $today->modify('monday last week')->format('Y-m-d'), ''
+            );
+
+            $lastMonthCount = $this->uniqueVisitorRepository->getCount(
+                'month', $today->modify('first day of last month')->format('Y-m-d'), ''
+            );
+
 
         } catch (RepositoryException $e) {
             throw new ServiceException('Nie udało się pobrać statystyk', 500, $e);
+        }
+
+        $visitorsByDay = [];
+
+        for ($day = $firstDay; $day <= $today; $day = $day->modify('+1 day')) {
+            $date = $day->format('Y-m-d');
+            $visitorsByDay[$date] = (int) ($dailyCounts[$date] ?? 0);
         }
 
         return [
-            'pageViews' => [
-                'total' => [
-                    'views' => $allViews,
-                    'percentageChange' => null,
-                ],
+            'contentSummary' => $this->groupContentSummary($contentSummary),
+            'visitorsByPath' => $visitorsByPath,
+            'visitorsByDay' => $visitorsByDay,
+            'uniqueVisitors' => [
+                'total' => ['count' => $total],
                 'today' => [
-                    'views' => $todayViews,
-                    'percentageChange' => $this->calculatePercentageChange($todayViews, $yesterdayViews),
+                    'count' => $visiteToday,
+                    'percentageChange' => $yesterdayCount > 0
+                        ? $this->calculateSharePercentage($visiteToday - $yesterdayCount, $yesterdayCount)
+                        : null,
                 ],
-                'last7Days' => [
-                    'views' => $last7DaysViews,
-                    'percentageChange' => $this->calculatePercentageChange($last7DaysViews, $previous7DaysViews),
+                'week' => [
+                    'count' => $visiteThisWeek,
+                    'percentageChange' => $lastWeekCount > 0
+                        ? $this->calculateSharePercentage($visiteThisWeek - $lastWeekCount, $lastWeekCount)
+                        : null,
                 ],
-                'last30Days' => [
-                    'views' => $last30DaysViews,
-                    'percentageChange' => $this->calculatePercentageChange($last30DaysViews, $previous30DaysViews),
+                'month' => [
+                    'count' => $visiteThisMonth,
+                    'percentageChange' => $lastMonthCount > 0
+                        ? $this->calculateSharePercentage($visiteThisMonth - $lastMonthCount, $lastMonthCount)
+                        : null,
                 ],
             ],
-            'viewsByPath' => $this->getViewsGroupedByPath(),
-            'viewsByDay' => $this->getViewsGroupedByDay($last30DaysStart, $tomorrow),
-            'contentSummary' => $this->groupContentSummary($contentSummary),
         ];
-    }
-
-    /**
-     * @throws ServiceException
-     */
-    private function getViewsGroupedByPath(): array
-    {
-        try {
-            $groupedViewsByPath = $this->pageViewRepository->countGroupedByPath();
-            $normalizedViews = [];
-
-            foreach ($groupedViewsByPath as $path => $count) {
-                $path = preg_replace(
-                    '#^/aktualnosci/\d+/?$#',
-                    '/aktualnosci',
-                    $path
-                );
-
-                $normalizedViews[$path] =
-                    ($normalizedViews[$path] ?? 0) + (int)$count;
-            }
-
-            arsort($normalizedViews);
-
-            return $normalizedViews;
-        } catch (RepositoryException $e) {
-            throw new ServiceException('Nie udało się pobrać statystyk', 500, $e);
-        }
-    }
-
-    /**
-     * @throws ServiceException
-     */
-    private function getViewsGroupedByDay(DateTimeImmutable $from, DateTimeImmutable $to): array
-    {
-        try {
-            $viewsFromDatabase = $this->pageViewRepository->countGroupedByDay($from, $to);
-
-            $result = [];
-
-            while ($from < $to) {
-                $date = $from->format('Y-m-d');
-
-                $result[$date] = (int)($viewsFromDatabase[$date] ?? 0);
-
-                $from = $from->modify('+1 day');
-            }
-
-            return $result;
-        } catch (RepositoryException $e) {
-            throw new ServiceException(
-                'Nie udało się pobrać statystyk dziennych',
-                500,
-                $e
-            );
-        }
-    }
-
-    private function calculatePercentageChange(int $current, int $previous): ?float
-    {
-        if ($previous === 0) {
-            return $current === 0 ? 0.0 : null;
-        }
-
-        return round(
-            (($current - $previous) / $previous) * 100,
-            1
-        );
     }
 
     private function groupContentSummary(array $contentSummary): array
@@ -150,42 +101,48 @@ readonly class OverviewService
                 'total' => $contentSummary['totalNews'],
                 'published' => $contentSummary['publishedNews'],
                 'percentage' => $this->calculateSharePercentage(
-                    $contentSummary['publishedNews'], $contentSummary['totalNews']
+                    $contentSummary['publishedNews'],
+                    $contentSummary['totalNews']
                 ),
             ],
             'homepagePosts' => [
                 'total' => $contentSummary['totalHomepagePosts'],
                 'published' => $contentSummary['publishedHomepagePosts'],
                 'percentage' => $this->calculateSharePercentage(
-                    $contentSummary['publishedHomepagePosts'], $contentSummary['totalHomepagePosts']
+                    $contentSummary['publishedHomepagePosts'],
+                    $contentSummary['totalHomepagePosts']
                 ),
             ],
             'gallery' => [
                 'total' => $contentSummary['totalGallery'],
                 'published' => $contentSummary['publishedGallery'],
                 'percentage' => $this->calculateSharePercentage(
-                    $contentSummary['publishedGallery'], $contentSummary['totalGallery']
+                    $contentSummary['publishedGallery'],
+                    $contentSummary['totalGallery']
                 ),
             ],
             'importantPosts' => [
                 'total' => $contentSummary['totalImportantPosts'],
                 'published' => $contentSummary['publishedImportantPosts'],
                 'percentage' => $this->calculateSharePercentage(
-                    $contentSummary['publishedImportantPosts'], $contentSummary['totalImportantPosts']
+                    $contentSummary['publishedImportantPosts'],
+                    $contentSummary['totalImportantPosts']
                 ),
             ],
             'timetable' => [
                 'total' => $contentSummary['totalTimetable'],
                 'published' => $contentSummary['publishedTimetable'],
                 'percentage' => $this->calculateSharePercentage(
-                    $contentSummary['publishedTimetable'], $contentSummary['totalTimetable']
+                    $contentSummary['publishedTimetable'],
+                    $contentSummary['totalTimetable']
                 ),
             ],
             'subscribers' => [
                 'total' => $contentSummary['totalSubscribers'],
                 'active' => $contentSummary['activeSubscribers'],
                 'percentage' => $this->calculateSharePercentage(
-                    $contentSummary['activeSubscribers'], $contentSummary['totalSubscribers']
+                    $contentSummary['activeSubscribers'],
+                    $contentSummary['totalSubscribers']
                 ),
             ]
         ];
