@@ -15,6 +15,7 @@ use App\Controller\Dashboard\HomepageController;
 use App\Controller\Dashboard\OverviewController;
 use App\Controller\Dashboard\SubscribersController;
 use App\Controller\Dashboard\TimetableController;
+use App\Controller\PublicCsrfController;
 use App\Controller\PublicNewsController;
 use App\Controller\PublicSubscribersController;
 use App\Controller\SeoController;
@@ -33,6 +34,7 @@ use App\Factories\ControllerFactories\Dashboard\HomepageControllerFactory;
 use App\Factories\ControllerFactories\Dashboard\OverviewControllerFactory;
 use App\Factories\ControllerFactories\Dashboard\SubscribersControllerFactory;
 use App\Factories\ControllerFactories\Dashboard\TimetableControllerFactory;
+use App\Factories\ControllerFactories\PublicCsrfControllerFactory;
 use App\Factories\ControllerFactories\PublicNewsControllerFactory;
 use App\Factories\ControllerFactories\PublicSubscribersControllerFactory;
 use App\Factories\ControllerFactories\SeoControllerFactory;
@@ -47,7 +49,7 @@ return [
     FeesController::class => FeesControllerFactory::class,
     CampController::class => CampControllerFactory::class,
     ContactController::class => ContactControllerFactory::class,
-    HomepageController::class => HomepageControllerFactory::class, // Dawny '_default'
+    HomepageController::class => HomepageControllerFactory::class,
     SubscribersController::class => SubscribersControllerFactory::class,
     OverviewController::class => OverviewControllerFactory::class,
     GalleryCategoryController::class => GalleryCategoryControllerFactory::class,
@@ -59,4 +61,5 @@ return [
     SiteController::class => SiteControllerFactory::class,
     AuthController::class => AuthControllerFactory::class,
     CookiesConsentController::class => CookiesConsentControllerFactory::class,
+    PublicCsrfController::class => PublicCsrfControllerFactory::class,
 ];

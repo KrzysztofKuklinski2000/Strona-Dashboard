@@ -14,6 +14,7 @@ use App\Controller\Dashboard\HomepageController;
 use App\Controller\Dashboard\OverviewController;
 use App\Controller\Dashboard\SubscribersController;
 use App\Controller\Dashboard\TimetableController;
+use App\Controller\PublicCsrfController;
 use App\Controller\PublicNewsController;
 use App\Controller\PublicSubscribersController;
 use App\Controller\SeoController;
@@ -43,7 +44,7 @@ return function (RouteCollector $r) {
     $r->get('/dojo-oath', [SiteController::class, 'dojoOathAction']);
     $r->get('/wymagania-egzaminacyjne', [SiteController::class, 'requirementsAction']);
 
-    $r->get('/subscription/csrf-token', [PublicSubscribersController::class, 'csrfTokenAction']);
+    $r->get('/subscription/csrf-token', [PublicCsrfController::class, 'csrfTokenAction']);
     $r->post('/subscribe', [PublicSubscribersController::class, 'subscribeAction']);
     $r->get('/confirm-subscription', [PublicSubscribersController::class, 'confirmAction']);
 
