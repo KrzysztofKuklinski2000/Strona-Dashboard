@@ -9,6 +9,7 @@ use App\DTO\Dashboard\Subscriber\CreateSubscriberDto;
 use App\Exception\NotFoundException;
 use App\Exception\ServiceException;
 use App\Privacy\SubscriptionPrivacy;
+use App\Security\TurnstileVerifier;
 use App\Service\Contracts\SubscriptionServiceInterface;
 use App\View\PublicPageRenderer;
 use EasyCSRF\Exceptions\InvalidCsrfTokenException;
@@ -18,6 +19,7 @@ class PublicSubscribersController extends AbstractController
     public function __construct(
         private readonly SubscriptionServiceInterface $service,
         private readonly PublicPageRenderer           $renderer,
+        private readonly TurnstileVerifier            $turnstileVerifier,
         ContextController                             $contextController,
     )
     {
@@ -69,6 +71,19 @@ class PublicSubscribersController extends AbstractController
             return;
         }
 
+        $token = $this->request->getFormParam('cf-turnstile-response');
+
+        if(!is_string($token) || !$this->turnstileVerifier->verify($token)) {
+            $this->sessionManager->setFlash(
+                'warning',
+                'Nie udało się zweryfikować formularza. Spróbuj zapisać się ponownie.',
+                'public',
+            );
+
+            $this->redirect($this->contextController->config->getHomeRoute());
+            return;
+        }
+
         try {
             $dto = CreateSubscriberDto::fromArray([
                 'email' => $email,
@@ -116,7 +131,7 @@ class PublicSubscribersController extends AbstractController
 
             $this->service->confirm($token);
             $this->sessionManager->setFlash('success', 'Subskrypcja została potwierdzona! Oss!', 'public');
-        }  catch (NotFoundException) {
+        } catch (NotFoundException) {
             $this->sessionManager->setFlash(
                 'warning',
                 $invalidLinkMessage,
@@ -186,7 +201,8 @@ class PublicSubscribersController extends AbstractController
         );
     }
 
-    public function unsubscribeConfirmationAction(): void {
+    public function unsubscribeConfirmationAction(): void
+    {
         header('Cache-Control: no-store');
         header('Referrer-Policy: no-referrer');
         header('X-Robots-Tag: noindex, nofollow');
@@ -206,7 +222,7 @@ class PublicSubscribersController extends AbstractController
 
         try {
             $this->service->validateUnsubscribeToken($token);
-        }catch (NotFoundException) {
+        } catch (NotFoundException) {
             $this->sessionManager->setFlash(
                 'warning',
                 'Link wypisania jest nieprawidłowy lub został już wykorzystany.',

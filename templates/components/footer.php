@@ -1,3 +1,8 @@
+<?php
+
+use App\Privacy\SubscriptionPrivacy;
+
+?>
 <section id="newsletter" class="site-newsletter" aria-labelledby="newsletter-title">
 	<div class="site-newsletter__inner">
 		<div class="site-newsletter__intro">
@@ -17,7 +22,7 @@
 
 		<form action="/subscribe" method="POST" class="site-newsletter__form" data-csrf-refresh-url="/subscription/csrf-token">
 			<input type="hidden" name="csrf_token" value="<?= e($params['csrf_token'] ?? '') ?>">
-			<input type="hidden" name="consent_version" value="<?= e(\App\Privacy\SubscriptionPrivacy::VERSION) ?>">
+			<input type="hidden" name="consent_version" value="<?= e(SubscriptionPrivacy::VERSION) ?>">
 
 			<div class="site-newsletter__field">
 				<label class="visually-hidden" for="newsletter-email">Adres e-mail</label>
@@ -30,12 +35,21 @@
 
 			<label class="site-newsletter__consent">
 				<input type="checkbox" name="terms_consent" value="1" required aria-describedby="newsletter-privacy">
-				<span><?= e(\App\Privacy\SubscriptionPrivacy::CONSENT_TEXT) ?></span>
+				<span><?= e(SubscriptionPrivacy::CONSENT_TEXT) ?></span>
 			</label>
 			<p class="site-newsletter__privacy" id="newsletter-privacy">
 				Zapis jest dobrowolny. Zgodę możesz cofnąć w każdej chwili linkiem w wiadomości.
-				<a href="<?= e(\App\Privacy\SubscriptionPrivacy::PATH) ?>">Zasady przetwarzania danych i Twoje prawa</a>.
+				<a href="<?= e(SubscriptionPrivacy::PATH) ?>">Zasady przetwarzania danych i Twoje prawa</a>.
 			</p>
+
+            <?php if(!empty($params['turnstile_site_key'])): ?>
+                <div
+                        class="cf-turnstile"
+                        data-sitekey="<?= e($params['turnstile_site_key']) ?>"
+                        data-appearance="interaction-only"
+                        data-size="compact"
+                ></div>
+            <?php endif; ?>
 		</form>
 
 		<img class="site-newsletter__decor" src="/images/decorations/decor-bamboo.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
@@ -114,7 +128,7 @@
 	<div class="site-footer-bottom">
 		<p>&copy; <?= date('Y') ?> Klub Karate Kyokushin Wejherowo / Reda. Wszelkie prawa zastrzeżone.</p>
 		<div>
-			<a href="<?= e(\App\Privacy\SubscriptionPrivacy::PATH) ?>">Prywatność i cookies</a>
+			<a href="<?= e(SubscriptionPrivacy::PATH) ?>">Prywatność i cookies</a>
 			<a href="/status">Regulamin</a>
 			<a href="/kontakt">Kontakt</a>
             <button type="button" data-cookie-settings aria-controls="cookie-consent" aria-haspopup="dialog">

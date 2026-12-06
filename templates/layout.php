@@ -120,6 +120,9 @@ $seo = $params['seo'] ?? \App\Seo\PublicPageMetadata::forPage(
 
 	<script type="text/javascript" src="/js/main.js?v=<?= filemtime(__DIR__ . '/../public/js/main.js') ?>"></script>
 	<script src="/js/public-forms.js?v=<?= filemtime(__DIR__ . '/../public/js/public-forms.js') ?>" defer></script>
+    <?php if (!empty($params['turnstile_site_key'])): ?>
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
+    <?php endif; ?>
 	<script src="/js/cookie-consent.js?v=<?= filemtime(__DIR__ . '/../public/js/cookie-consent.js') ?>" defer></script>
 	<script type="text/javascript" src="/js/nav-indicator.js"></script>
 	<?php if (($params['page'] ?? '') === 'homepage'): ?>

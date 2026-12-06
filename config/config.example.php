@@ -33,6 +33,11 @@ return [
         'from_email' => $_ENV['MAIL_FROM_EMAIL'] ?? $_SERVER['MAIL_FROM_EMAIL'] ?? '',
     ],
 
+    'turnstile' => [
+        'site_key' => $_ENV['TURNSTILE_SITE_KEY'] ?? $_SERVER['TURNSTILE_SITE_KEY'] ?? '',
+        'secret_key' => $_ENV['TURNSTILE_SECRET_KEY'] ?? $_SERVER['TURNSTILE_SECRET_KEY'] ?? '',
+    ],
+
     'notifications' => [
         'timetable_updated' => 'Wprowadziliśmy zmiany w istniejącym grafiku treningów. Odwiedź stronę, aby zobaczyć zmiany!',
         'timetable_created' => 'Do grafiku dodano nowe zajęcia! Sprawdź szczegóły na stronie.',

@@ -35,6 +35,7 @@ readonly class PublicPageRenderer
                 $this->context->request,
                 CookieConsentManager::MAPS_COOKIE,
             ),
+            'turnstile_site_key' => $this->context->config->getTurnstileConfig()['site_key'] ?? '',
         ];
 
         $finalParams = array_merge($globalParams, $pageSpecificParams);

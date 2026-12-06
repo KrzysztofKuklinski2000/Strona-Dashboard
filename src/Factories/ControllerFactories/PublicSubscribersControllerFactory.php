@@ -8,6 +8,7 @@ use App\Controller\PublicSubscribersController;
 use App\Core\ContextController;
 use App\Factories\ServiceFactories\ContactProviderFactory;
 use App\Factories\ServiceFactories\SubscriptionServiceFactory;
+use App\Security\TurnstileVerifier;
 use App\View\PublicPageRenderer;
 use PDO;
 
@@ -34,9 +35,14 @@ readonly class PublicSubscribersControllerFactory implements ControllerFactoryIn
             $contactProvider,
         );
 
+        $turnstileSecretKey = $contextController->config->getTurnstileConfig()['secret_key'] ?? '';
+
+        $turnstileVerifier = new TurnstileVerifier($turnstileSecretKey);
+
         return new PublicSubscribersController(
             $service,
             $renderer,
+            $turnstileVerifier,
             $contextController,
         );
     }

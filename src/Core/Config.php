@@ -106,6 +106,11 @@ readonly class Config
         return $this->config['mail'] ?? [];
     }
 
+    public function getTurnstileConfig(): array
+    {
+        return $this->config['turnstile'] ?? [];
+    }
+
     public function getCsrfTokenName(): string
     {
         return $this->config['app_settings']['csrf_token_name'] ?? 'csrf_token';
