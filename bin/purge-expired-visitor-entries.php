@@ -15,7 +15,7 @@ $root = dirname(__DIR__);
 require_once $root . '/vendor/autoload.php';
 
 try {
-    (new Dotenv())->load($root . '/.env', defaultEnv: 'prod');
+    (new Dotenv())->loadEnv($root . '/.env', defaultEnv: 'prod');
 
     $config = new Config(require $root . '/config/config.php');
     $database = new Database($config->getDbConfig());
