@@ -70,7 +70,8 @@ html.public-document:has(> body.is-menu-open) {
 }
 
 .public-site {
-	--public-content-width: 1200px;
+	/* Preserve the current width through 1920px and cap growth at 2560px. */
+	--public-content-width: clamp(1200px, calc(480px + 37.5vw), 1440px);
 	--public-content-gutter: clamp(22px, 4vw, 52px);
 }
 
