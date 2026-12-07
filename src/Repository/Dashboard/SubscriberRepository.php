@@ -87,6 +87,21 @@ class SubscriberRepository extends BaseDashboardRepository
     }
 
     /**
+     * @throws RepositoryException
+     */
+    public function deleteExpiredPendingSubscriptions(): int {
+        try {
+            $stmt = $this->runQuery("DELETE FROM subscribers
+                            WHERE is_active = 0
+                              AND confirmation_expires_at <= UTC_TIMESTAMP()");
+
+            return $stmt->rowCount();
+        }catch (RepositoryException $e) {
+            throw new RepositoryException('Nie udało się usunąć wygasłych, niepotwierdzonych subskrypcji', 500, $e);
+        }
+    }
+
+    /**
      * Zwraca DTO istniejącego subskrybenta albo null, jeżeli adres nie istnieje.
      * Serwis rozróżnia aktywny i oczekujący rekord na podstawie isActive w DTO.
      * Wynik jest odczytem stanu w danej chwili i nie blokuje późniejszych zmian.
