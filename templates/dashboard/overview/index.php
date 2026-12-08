@@ -29,6 +29,7 @@ $statistics = [
     [
         'label' => 'Unikalni odwiedzający',
         'description' => 'Od początku pomiaru',
+        'help' => 'Liczymy każdą przeglądarkę ze zgodą na statystyki raz od początku pomiaru. Jeśli jej identyfikator się zmieni, możemy policzyć ją ponownie.',
         'value' => (int) ($uniqueVisitors['total']['count'] ?? 0),
         'percentageChange' => $uniqueVisitors['total']['percentageChange'] ?? null,
         'comparisonLabel' => null,
@@ -38,6 +39,7 @@ $statistics = [
     [
         'label' => 'Dzisiaj',
         'description' => 'Od północy',
+        'help' => 'Liczymy każdą przeglądarkę raz od północy, niezależnie od odwiedzonych podstron. Wliczamy także osoby, które odwiedzały stronę wcześniej.',
         'value' => (int) ($uniqueVisitors['today']['count'] ?? 0),
         'percentageChange' => $uniqueVisitors['today']['percentageChange'] ?? null,
         'comparisonLabel' => 'Względem wczoraj',
@@ -47,6 +49,7 @@ $statistics = [
     [
         'label' => 'Bieżący tydzień',
         'description' => 'Łącznie z dzisiaj',
+        'help' => 'Liczymy każdą przeglądarkę raz od poniedziałku, nawet jeśli wraca w różne dni. To nie jest suma wyników dziennych.',
         'value' => (int) ($uniqueVisitors['week']['count'] ?? 0),
         'percentageChange' => $uniqueVisitors['week']['percentageChange'] ?? null,
         'comparisonLabel' => 'Względem poprzedniego tygodnia',
@@ -56,6 +59,7 @@ $statistics = [
     [
         'label' => 'Bieżący miesiąc',
         'description' => 'Łącznie z dzisiaj',
+        'help' => 'Liczymy każdą przeglądarkę raz od pierwszego dnia miesiąca, nawet jeśli wraca w różnych tygodniach. To nie są ostatnie 30 dni.',
         'value' => (int) ($uniqueVisitors['month']['count'] ?? 0),
         'percentageChange' => $uniqueVisitors['month']['percentageChange'] ?? null,
         'comparisonLabel' => 'Względem poprzedniego miesiąca',
@@ -141,6 +145,12 @@ $contentStatistics = [
                         <i class="<?= $statistic['icon'] ?>"></i>
                     </div>
                     <span class="overview-stat-card__label"><?= $statistic['label'] ?></span>
+                    <details class="overview-stat-card__help" name="overview-stat-help">
+                        <summary aria-label="Objaśnienie: <?= e($statistic['label']) ?>">
+                            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                        </summary>
+                        <p class="overview-stat-card__help-text"><?= e($statistic['help']) ?></p>
+                    </details>
                 </div>
 
                 <div>
