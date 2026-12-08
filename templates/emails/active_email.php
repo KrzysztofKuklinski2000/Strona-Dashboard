@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Potwierdzenie Subskrypcji</title>
+  <title>Potwierdź zapis</title>
 </head>
 <body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
   <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #f4f4f4; padding: 20px;">
@@ -12,34 +12,31 @@
         <table width="600" border="0" cellspacing="0" cellpadding="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
           <tr>
             <td style="background-color: #e53e3e; padding: 30px; text-align: center;">
-              <h1 style="color: #ffffff; margin: 0; font-size: 24px;">Aktywuj email! 🥋</h1>
+              <h1 style="color: #ffffff; margin: 0; font-size: 24px;">Potwierdź zapis</h1>
             </td>
           </tr>
           <tr>
             <td style="padding: 40px 30px; color: #333333; line-height: 1.6; font-size: 16px;">
-                <p style="margin-top: 0;">Oss!</p>
-                <p>Dziękujemy za chęć zapisu do powiadomień o aktualizacjach grafiku klubu Karate Kyokushin.
-                    Aby potwierdzić swój adres e-mail i aktywować subskrypcję, kliknij w poniższy przycisk:
+                <p style="margin-top: 0;">Cześć!</p>
+                <p>Jeśli chcesz otrzymywać informacje o zmianach w grafiku treningów Klubu Karate Kyokushin w Wejherowie i Redzie, potwierdź zapis:
                 </p>
               
               <div style="text-align: center; margin: 30px 0;">
                 <a href="<?= htmlspecialchars($confirmUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" style="background-color: #e53e3e; color: #ffffff; text-decoration: none; padding: 15px 30px; border-radius: 4px; font-weight: bold; display: inline-block;">
-                    POTWIERDZAM SUBSKRYPCJĘ</a>
+                    Potwierdź zapis</a>
               </div>
 
                 <p>
-                    Link potwierdzający jest ważny przez 24 godziny.
-                    Jeśli wygaśnie, ponownie wpisz swój adres w formularzu
-                    powiadomień na stronie klubu, aby poprosić o nowy link.
+                    Link jest ważny przez 24 godziny. Jeśli wygaśnie, wpisz ponownie swój adres w formularzu powiadomień.
                 </p>
 
-              <p>Jeśli link powyżej nie działa, skopiuj go do przeglądarki:<br>
+              <p>Jeśli przycisk nie działa, skopiuj ten adres do przeglądarki:<br>
                   <small>
                       <?= htmlspecialchars($confirmUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                   </small>
               </p>
 
-              <p>Jeśli to nie Ty zapisywałeś się na naszej stronie, zignoruj tę wiadomość.</p>
+              <p>Jeśli to nie Ty podałeś ten adres, zignoruj tę wiadomość. Bez potwierdzenia nie włączymy powiadomień.</p>
               <p style="font-size: 13px;">
                   Administratorem danych jest <?= htmlspecialchars(\App\Privacy\SubscriptionPrivacy::CONTROLLER_NAME, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>.
                   <a href="<?= htmlspecialchars($baseUrl . \App\Privacy\SubscriptionPrivacy::PATH, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Informacja o przetwarzaniu danych i Twoich prawach</a>.
