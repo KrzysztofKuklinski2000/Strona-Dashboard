@@ -3371,33 +3371,18 @@ html.has-dashboard-action-bar {
 }
 
 .overview-stat-card__help {
+	display: grid;
 	flex: 0 0 auto;
+	width: 32px;
+	height: 32px;
 	margin-inline-start: auto;
+	place-items: center;
 	color: #596273;
 }
 
-.overview-stat-card__help > summary {
-	display: grid;
-	width: 34px;
-	height: 34px;
-	place-items: center;
-	border-radius: 50%;
-	list-style: none;
-	cursor: pointer;
-}
-
-.overview-stat-card__help > summary::-webkit-details-marker {
-	display: none;
-}
-
-.overview-stat-card__help > summary:hover,
-.overview-stat-card__help[open] > summary {
-	background: rgba(125, 132, 147, .16);
-}
-
-.overview-stat-card__help > summary:focus-visible {
-	outline: 2px solid currentColor;
-	outline-offset: 2px;
+.overview-stat-card__help > svg {
+	width: 20px;
+	height: 20px;
 }
 
 .overview-stat-card__help-text {
@@ -3414,11 +3399,18 @@ html.has-dashboard-action-bar {
 	box-shadow: 0 8px 20px rgba(23, 29, 41, .12);
 	font-size: .82rem;
 	line-height: 1.5;
+	opacity: 0;
+	pointer-events: none;
 }
 
 @media (hover: hover) {
-	.overview-stat-card__help:hover::details-content {
-		content-visibility: visible;
+	.overview-stat-card__help {
+		cursor: help;
+	}
+
+	.overview-stat-card__help:hover > .overview-stat-card__help-text {
+		opacity: 1;
+		pointer-events: auto;
 	}
 
 	.overview-stat-card__help-text::before {

@@ -145,12 +145,14 @@ $contentStatistics = [
                         <i class="<?= $statistic['icon'] ?>"></i>
                     </div>
                     <span class="overview-stat-card__label"><?= $statistic['label'] ?></span>
-                    <details class="overview-stat-card__help" name="overview-stat-help">
-                        <summary aria-label="Objaśnienie: <?= e($statistic['label']) ?>">
-                            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                        </summary>
-                        <p class="overview-stat-card__help-text"><?= e($statistic['help']) ?></p>
-                    </details>
+                    <span class="overview-stat-card__help">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M12 11.5v4.75" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                            <circle cx="12" cy="8.5" r=".95" fill="currentColor"/>
+                        </svg>
+                        <span class="overview-stat-card__help-text"><?= e($statistic['help']) ?></span>
+                    </span>
                 </div>
 
                 <div>
