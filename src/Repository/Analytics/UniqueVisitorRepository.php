@@ -22,6 +22,13 @@ class UniqueVisitorRepository extends AbstractRepository
             foreach ($counterKeys as $counterKey) {
                 if ($this->insertEntry($visitorHash, $createdAt, $counterKey)) {
                     $this->incrementCounter($counterKey);
+                    if ($counterKey['scope'] === 'total') {
+                        $this->incrementCounter([
+                            'scope' => 'new_day',
+                            'period_start' => $createdAt,
+                            'path' => '',
+                        ]);
+                    }
                 }
             }
             $this->commit();
@@ -93,7 +100,8 @@ class UniqueVisitorRepository extends AbstractRepository
     /**
      * @throws RepositoryException
      */
-    public function deleteExpiredEntries(string $cutoffDate): int {
+    public function deleteExpiredEntries(string $cutoffDate): int
+    {
         $statement = $this->runQuery("DELETE FROM visitor_counter_entries WHERE created_at <= :cutoff_date", [':cutoff_date' => $cutoffDate]);
 
         return $statement->rowCount();

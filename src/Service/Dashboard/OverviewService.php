@@ -38,6 +38,7 @@ readonly class OverviewService
         try {
             $contentSummary = $this->overviewRepository->getContentSummary();
             $total = $this->uniqueVisitorRepository->getCount('total', '1970-01-01', '');
+            $newVisitorsToday = $this->uniqueVisitorRepository->getCount('new_day', $today->format('Y-m-d'), '');
             $visiteToday = $this->uniqueVisitorRepository->getCount('day', $today->format('Y-m-d'), '');
             $visiteThisWeek = $this->uniqueVisitorRepository->getCount('week', $week, '');
             $visiteThisMonth = $this->uniqueVisitorRepository->getCount('month', $month, '');
@@ -74,6 +75,7 @@ readonly class OverviewService
                 'total' => ['count' => $total],
                 'today' => [
                     'count' => $visiteToday,
+                    'newCount' => $newVisitorsToday,
                     'percentageChange' => $yesterdayCount > 0
                         ? $this->calculateSharePercentage($visiteToday - $yesterdayCount, $yesterdayCount)
                         : null,

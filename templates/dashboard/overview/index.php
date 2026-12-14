@@ -41,6 +41,7 @@ $statistics = [
         'description' => 'Od północy',
         'help' => 'Liczymy każdą przeglądarkę raz od północy, niezależnie od odwiedzonych podstron. Wliczamy także osoby, które odwiedzały stronę wcześniej.',
         'value' => (int) ($uniqueVisitors['today']['count'] ?? 0),
+        'newCount' => (int) ($uniqueVisitors['today']['newCount'] ?? 0),
         'percentageChange' => $uniqueVisitors['today']['percentageChange'] ?? null,
         'comparisonLabel' => 'Względem wczoraj',
         'icon' => 'fa-solid fa-calendar-day',
@@ -160,6 +161,11 @@ $contentStatistics = [
                         <?= number_format($statistic['value'], 0, ',', ' ') ?>
                     </strong>
                     <p class="overview-stat-card__description"><?= $statistic['description'] ?></p>
+                    <?php if (isset($statistic['newCount'])): ?>
+                        <p class="overview-stat-card__description">
+                            W tym nowe przeglądarki: <strong><?= number_format($statistic['newCount'], 0, ',', ' ') ?></strong>
+                        </p>
+                    <?php endif; ?>
                     <?php if($statistic['comparisonLabel'] !== null): ?>
                         <?php $change = $statistic['percentageChange']; ?>
 

@@ -1,0 +1,1 @@
+ALTER TABLE visitor_counters MODIFY COLUMN scope ENUM('total', 'day', 'week', 'month', 'page', 'new_day') NOT NULL;
