@@ -12,7 +12,7 @@
     const analytics = form?.querySelector('[data-consent-analytics]');
     const maps = form?.querySelector('[data-consent-maps]');
 
-    if (typeof panel?.showModal !== 'function' || !form || !error || !closeButton
+    if (!panel || !form || !error || !closeButton
         || !summary || !details || !customizeButton || !backButton || !analytics || !maps) {
         return;
     }
@@ -24,7 +24,7 @@
 
     const setExpanded = () => {
         settings.forEach((button) => {
-            button.setAttribute('aria-expanded', String(panel.open));
+            button.setAttribute('aria-expanded', String(!panel.hidden));
         });
     };
 
@@ -32,14 +32,28 @@
         error.hidden = true;
         summary.hidden = visible;
         details.hidden = !visible;
+        customizeButton.setAttribute('aria-expanded', String(visible));
     };
 
-    const openPanel = () => {
+    const openPanel = (withDetails = false) => {
         form.reset();
-        showDetails(false);
-        panel.showModal();
+        showDetails(withDetails);
+        panel.hidden = false;
         setExpanded();
     };
+
+    const closePanel = () => {
+        panel.hidden = true;
+        setExpanded();
+        returnFocus?.focus({ preventScroll: true });
+        returnFocus = null;
+    };
+
+    if (typeof ResizeObserver === 'function') {
+        new ResizeObserver(() => {
+            document.documentElement.style.setProperty('--cookie-consent-height', `${panel.offsetHeight}px`);
+        }).observe(panel);
+    }
 
     customizeButton.addEventListener('click', () => {
         showDetails(true);
@@ -52,22 +66,28 @@
         customizeButton.focus();
     });
 
-    closeButton.addEventListener('click', () => panel.close());
+    closeButton.addEventListener('click', closePanel);
 
-    panel.addEventListener('close', () => {
-        setExpanded();
-        returnFocus?.focus({ preventScroll: true });
-        returnFocus = null;
+    panel.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closePanel();
+        }
     });
 
     settings.forEach((button) => {
         button.addEventListener('click', () => {
-            if (pending || panel.open) {
+            if (pending) {
                 return;
             }
 
             returnFocus = button;
-            openPanel();
+            if (panel.hidden) {
+                openPanel(true);
+            } else {
+                showDetails(true);
+            }
+            analytics.focus();
         });
     });
 
@@ -132,7 +152,7 @@
 
             analytics.defaultChecked = decision === 'accepted';
             maps.defaultChecked = mapsAccepted;
-            panel.close();
+            closePanel();
 
             if (mapsChanged && document.querySelector('[data-maps-consent-content]')) {
                 window.location.reload();

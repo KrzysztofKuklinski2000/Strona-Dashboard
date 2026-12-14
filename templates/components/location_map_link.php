@@ -15,7 +15,7 @@
         </a>
     <?php else: ?>
         <button class="map-consent-button" type="button" data-cookie-settings
-                aria-controls="cookie-consent" aria-haspopup="dialog">
+                aria-controls="cookie-consent" aria-expanded="false">
             <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
             Ustawienia cookies dla mapy
         </button>

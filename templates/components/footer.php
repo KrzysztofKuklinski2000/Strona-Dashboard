@@ -131,7 +131,7 @@ use App\Privacy\SubscriptionPrivacy;
 			<a href="<?= e(SubscriptionPrivacy::PATH) ?>">Prywatność i cookies</a>
 			<a href="/status">Regulamin</a>
 			<a href="/kontakt">Kontakt</a>
-            <button type="button" data-cookie-settings aria-controls="cookie-consent" aria-haspopup="dialog">
+            <button type="button" data-cookie-settings aria-controls="cookie-consent" aria-expanded="false">
                 Ustawienia cookies
             </button>
 		</div>

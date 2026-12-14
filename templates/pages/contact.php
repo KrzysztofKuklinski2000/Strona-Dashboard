@@ -138,7 +138,7 @@ $contactCards = [
                 <div class="contact-map-notice">
                     <p>Aby zobaczyć mapę dojazdu, włącz Mapy Google w ustawieniach cookies.</p>
                     <button class="map-consent-button" type="button" data-cookie-settings
-                            aria-controls="cookie-consent" aria-haspopup="dialog">
+                            aria-controls="cookie-consent" aria-expanded="false">
                         Ustawienia cookies
                     </button>
                 </div>
