@@ -41,6 +41,17 @@
 	}
 }
 
+@media only screen and (max-width: 759px) {
+	/* Keep very tall mobile render viewports from pushing the hero content down. */
+	body.homepage > header {
+		min-height: min(900px, calc(100svh + var(--main-top-radius) - var(--site-navigation-height, 0px)));
+	}
+
+	body.homepage > header > .hero-section {
+		min-height: min(900px, calc(100svh - 73px + var(--main-top-radius)));
+	}
+}
+
 @media only screen and (max-width: 479px) {
 	.hero-section__title {
 		font-size: clamp(2.45rem, 13vw, 3.15rem);
