@@ -15,6 +15,10 @@ RUN docker-php-ext-install pdo_mysql \
 RUN pecl install xdebug \
     && docker-php-ext-enable xdebug
 
+RUN pecl install redis-6.3.0 \
+    && docker-php-ext-enable redis
+
+
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app

@@ -60,6 +60,11 @@ services:
     networks:
       - karate-net
 
+  redis:
+    image: redis:8-alpine
+    networks:
+      - karate-net
+
 networks:
   karate-net:
     driver: bridge
