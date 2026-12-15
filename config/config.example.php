@@ -38,6 +38,13 @@ return [
         'secret_key' => $_ENV['TURNSTILE_SECRET_KEY'] ?? $_SERVER['TURNSTILE_SECRET_KEY'] ?? '',
     ],
 
+    'redis' => [
+        'host' => $_ENV['REDIS_HOST'] ?? $_SERVER['REDIS_HOST'] ?? '',
+        'port' => (int) ($_ENV['REDIS_PORT'] ?? $_SERVER['REDIS_PORT'] ?? 6379),
+        'socket' => $_ENV['REDIS_SOCKET'] ?? $_SERVER['REDIS_SOCKET'] ?? '',
+        'password' => $_ENV['REDIS_PASSWORD'] ?? $_SERVER['REDIS_PASSWORD'] ?? '',
+    ],
+
     'notifications' => [
         'timetable_updated' => 'Wprowadziliśmy zmiany w istniejącym grafiku treningów. Odwiedź stronę, aby zobaczyć zmiany!',
         'timetable_created' => 'Do grafiku dodano nowe zajęcia! Sprawdź szczegóły na stronie.',

@@ -111,6 +111,10 @@ readonly class Config
         return $this->config['turnstile'] ?? [];
     }
 
+    public function getRedisConfig(): array {
+        return $this->config['redis'] ?? [];
+    }
+
     public function getCsrfTokenName(): string
     {
         return $this->config['app_settings']['csrf_token_name'] ?? 'csrf_token';
