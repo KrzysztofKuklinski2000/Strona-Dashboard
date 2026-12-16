@@ -6,8 +6,10 @@ namespace App\Factories\ControllerFactories;
 
 use App\Controller\PublicSubscribersController;
 use App\Core\ContextController;
+use App\Factories\RedisConnectionFactory;
 use App\Factories\ServiceFactories\ContactProviderFactory;
 use App\Factories\ServiceFactories\SubscriptionServiceFactory;
+use App\Security\RedisRateLimiter;
 use App\Security\TurnstileVerifier;
 use App\View\PublicPageRenderer;
 use PDO;
@@ -43,6 +45,9 @@ readonly class PublicSubscribersControllerFactory implements ControllerFactoryIn
             $service,
             $renderer,
             $turnstileVerifier,
+            static fn (): RedisRateLimiter => new RedisRateLimiter(
+                (new RedisConnectionFactory($contextController->config))->create(),
+            ),
             $contextController,
         );
     }

@@ -29,9 +29,9 @@ final readonly class RedisConnectionFactory
         $redis = new Redis();
 
         if($socket !== '') {
-            $connected = $redis->connect($socket, 0, 1.0, read_timeout: 1.0);
+            @$connected = $redis->connect($socket, 0, 1.0, read_timeout: 1.0);
         }else {
-            $connected = $redis->connect($host, $port, 1.0, read_timeout: 1.0);
+            @$connected = $redis->connect($host, $port, 1.0, read_timeout: 1.0);
         }
 
         if (!$connected) {

@@ -13,6 +13,7 @@ use App\Security\TurnstileVerifier;
 use App\Service\Contracts\SubscriptionServiceInterface;
 use App\View\PublicPageRenderer;
 use EasyCSRF\Exceptions\InvalidCsrfTokenException;
+use RuntimeException;
 
 class PublicSubscribersController extends AbstractController
 {
@@ -20,6 +21,7 @@ class PublicSubscribersController extends AbstractController
         private readonly SubscriptionServiceInterface $service,
         private readonly PublicPageRenderer           $renderer,
         private readonly TurnstileVerifier            $turnstileVerifier,
+        private readonly \Closure                     $createRateLimiter,
         ContextController                             $contextController,
     )
     {
@@ -59,9 +61,34 @@ class PublicSubscribersController extends AbstractController
             return;
         }
 
+        $ip = $this->request->getClientIp();
+
+        if($ip !== null) {
+            $allowed = true;
+
+            try {
+                $limiter = ($this->createRateLimiter)();
+                $allowed = $limiter->consume('rate-limit:subscribe:' . $ip, 5, 600);
+            }catch (RuntimeException $e) {
+                error_log('Redis: nie udało się sprawdzić limitu zapisu (' . $e::class . ').');
+            }
+
+            if(!$allowed) {
+                $this->sessionManager->setFlash(
+                    'warning',
+                    'Zbyt wiele prób zapisu. Spróbuj ponownie za kilka minut.',
+                    'public'
+                );
+
+                $this->redirect($this->contextController->config->getHomeRoute(), 303);
+                return;
+            }
+
+        }
+
         $token = $this->request->getFormParam('cf-turnstile-response');
 
-        if(!is_string($token) || !$this->turnstileVerifier->verify($token)) {
+        if (!is_string($token) || !$this->turnstileVerifier->verify($token)) {
             $this->sessionManager->setFlash(
                 'warning',
                 'Nie udało się zweryfikować formularza. Spróbuj zapisać się ponownie.',

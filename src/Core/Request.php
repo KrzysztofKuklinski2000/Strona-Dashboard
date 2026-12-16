@@ -38,6 +38,12 @@ class Request
         return $this->server[$key] ?? $default;
     }
 
+    public function getClientIp(): ?string {
+        $ip = $this->getServerParam('REMOTE_ADDR');
+
+        return (is_string($ip) && filter_var($ip, FILTER_VALIDATE_IP)) !== false ? $ip : null;
+    }
+
     public function getFile(string $name, $default = null): mixed
     {
         return $this->files[$name] ?? $default;
