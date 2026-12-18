@@ -42,7 +42,7 @@ class AuthController extends AbstractController
                 if (empty($login) || empty($password)) {
                     $errors['general'] = "Podaj login i hasło.";
                 } else {
-                    $userDto = $this->authenticator->authenticate($login, $password);
+                    $userDto = $this->authenticator->authenticate($login, $password, $this->request->getClientIp());
 
                     $this->sessionManager->startAuthentication($userDto);
                     $this->csrfMiddleware->regenerateToken('admin');

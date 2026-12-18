@@ -12,17 +12,16 @@ use PDO;
 
 class AuthControllerFactory implements ControllerFactoryInterface
 {
-    private AuthenticationFactory $authenticationFactory;
-
-
-    public function __construct(PDO $pdo)
+    public function __construct(private PDO $pdo)
     {
-        $this->authenticationFactory = new AuthenticationFactory($pdo);
+
     }
 
     public function createController(ContextController $contextController): AbstractController
     {
-        $authentication = $this->authenticationFactory->createService();
+        $authenticationFactory = new AuthenticationFactory($this->pdo, $contextController->config);
+
+        $authentication = $authenticationFactory->createService();
 
         return new AuthController(
             $authentication,
